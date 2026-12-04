@@ -1,0 +1,13 @@
+{
+  "name": "world-cup-sites",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev:worldcup": "pnpm --filter worldcup dev",
+    "dev:csi": "pnpm --filter csi dev",
+    "dev:wcp": "pnpm --filter wcp dev",
+    "build": "pnpm -r --filter ./apps/* build",
+    "typecheck": "pnpm -r typecheck",
+    "seed:sql": "node --experimental-strip-types scripts/gen-seed.mjs"
+  }
+}
