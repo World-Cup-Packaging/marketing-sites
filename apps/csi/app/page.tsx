@@ -38,7 +38,7 @@ export default async function Home() {
                 <div className="card-body"><h3>Rebuilds and upgrades</h3><p className="muted">Bring older CSI and other makes up to today&apos;s standards for a fraction of new.</p><span className="more">See before and after</span></div>
               </Link>
               <div id="parts" className="card" style={{ scrollMarginTop: 96 }}>
-                <div className="ph" style={{ background: "#fff", borderBottom: "1px solid var(--line)" }}><img src="/brand/csi-parts-logo.png" alt="CSI-Parts, a division of Converting Systems Inc." style={{ width: "80%", height: "auto" }} /></div>
+                <div className="ph" style={{ background: "#fff", borderBottom: "1px solid var(--line)" }}><img src="/brand/csi-parts-logo.svg" alt="CSI-Parts, a division of Converting Systems Inc." style={{ width: "80%", height: "auto" }} /></div>
                 <div className="card-body"><h3>CSI-Parts</h3><p className="muted">Replacement parts, plus reverse engineering and fabrication of custom and hard-to-find parts.</p><Link href="/parts" className="more">See CSI-Parts</Link></div>
               </div>
             </div>
