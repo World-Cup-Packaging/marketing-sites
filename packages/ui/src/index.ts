@@ -6,5 +6,7 @@ export { JsonLd } from "./JsonLd";
 export { QuoteForm } from "./QuoteForm";
 export { QuoteSection } from "./QuoteSection";
 export { BeforeAfter } from "./BeforeAfter";
+export { Gallery } from "./Gallery";
+export type { GalleryImage } from "./Gallery";
 export { handleQuote } from "./quote";
 export { orgJsonLd } from "./seo";
