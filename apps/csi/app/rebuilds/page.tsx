@@ -16,6 +16,12 @@ const steps = [
   ["Back to work", "It ships back ready to run, with parts and service from the same team."],
 ];
 
+const sets = [
+  { title: "GEC dual turret winder", before: "/images/rebuild-gec124-before.webp", after: "/images/rebuild-gec124-after.webp" },
+  { title: "GEC 1008 winder", before: "/images/rebuild-gec1008-before.webp", after: "/images/rebuild-gec1008-after.webp" },
+  { title: "Bag separator", before: "/images/rebuild-separator-before.webp", after: "/images/rebuild-separator-after.webp" },
+];
+
 export default function Rebuilds() {
   return (
     <>
@@ -28,13 +34,18 @@ export default function Rebuilds() {
           </div>
         </section>
         <section className="section dark">
-          <div className="wrap split">
-            <div>
-              <p className="eyebrow">Before and after</p>
-              <h2 className="h2">See the difference</h2>
-              <p className="lead">[Add three or four rebuilds with before and after photos.]</p>
+          <div className="wrap">
+            <p className="eyebrow">Before and after</p>
+            <h2 className="h2">See the difference</h2>
+            <p className="lead" style={{ marginBottom: 40 }}>Real machines we rebuilt, as they arrived and as they left.</p>
+            <div className="grid cols-3">
+              {sets.map((r) => (
+                <div key={r.title}>
+                  <h3 style={{ fontSize: 20, marginBottom: 12 }}>{r.title}</h3>
+                  <BeforeAfter before={{ src: r.before, alt: `${r.title} before rebuild` }} after={{ src: r.after, alt: `${r.title} after rebuild` }} />
+                </div>
+              ))}
             </div>
-            <BeforeAfter before="Before photo: worn machine as it arrived" after="After photo: same machine, rebuilt and repainted" />
           </div>
         </section>
         <section className="section">

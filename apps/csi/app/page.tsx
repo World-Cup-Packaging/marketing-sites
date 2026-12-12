@@ -1,22 +1,15 @@
 import Link from "next/link";
 import { getCaseStudies } from "@sites/data";
-import { BeforeAfter, FactsBar, Footer, Header, Hero, MediaFrame, Placeholder, QuoteSection } from "@sites/ui";
-import { WinderAnimation } from "@/components/WinderAnimation";
+import { BeforeAfter, FactsBar, Footer, Header, Hero, MediaFrame, Photo, QuoteSection } from "@sites/ui";
 import { site } from "@/site.config";
 import { submitQuote } from "./actions";
 
 export const revalidate = 3600;
 
 const industries = ["Blown film", "Cast film", "Packaging", "Converting", "Printing", "Steel"];
-const placeholderCases = [
-  { slug: "a", industry: "[Blown film · Rebuild]", title: "[Case study one: the problem in one line]", body: "[What we rebuilt or built, and why it beat buying new]", result: "[Result]" },
-  { slug: "b", industry: "[Packaging · New winder]", title: "[Case study two: the problem in one line]", body: "[What we customized for them]", result: "[Result]" },
-  { slug: "c", industry: "[Industry · Parts]", title: "[Case study three: a part nobody else could make]", body: "[How we reverse engineered it]", result: "[Result]" },
-];
 
 export default async function Home() {
   const cases = await getCaseStudies("csi");
-  const shown = cases.length ? cases : placeholderCases;
   return (
     <>
       <Header site={site} />
@@ -29,7 +22,7 @@ export default async function Home() {
             <Link href="/contact" className="btn btn-primary">Get a quote</Link>
             <Link href="/rebuilds" className="btn btn-ghost">See a rebuild</Link>
           </>}
-          media={<MediaFrame tag="Winder video goes here" caption="Roll change with the fly knife, sped up. [Swap in the real clip]"><WinderAnimation /></MediaFrame>}
+          media={<MediaFrame caption="A dual turret winder after a full CSI rebuild: new controls, safety guarding and paint."><Photo src="/images/rebuild-gec124-after.webp" alt="Rebuilt dual turret winder in CSI blue and white with a touchscreen control cabinet" eager /></MediaFrame>}
         />
         <FactsBar items={[
           { big: "New machines", small: "Winders, bag machines, separators" },
@@ -45,15 +38,15 @@ export default async function Home() {
             <p className="lead">Most of what we build is changed for the customer&apos;s film, roll size and floor. You get dependable equipment and a price that pays back.</p>
             <div className="grid cols-3 mt-40">
               <Link href="/machines" className="card">
-                <Placeholder label="Photo: new winder" />
+                <Photo src="/images/bag-machine-clamshell-guard.webp" alt="New CSI bag machine with clear clamshell safety guard" />
                 <div className="card-body"><h3>New machines</h3><p className="muted">Winders, coreless winders, bag machines and separators, built to your spec.</p><span className="more">See new machines</span></div>
               </Link>
               <Link href="/rebuilds" className="card">
-                <Placeholder label="Photo: machine mid-rebuild" />
+                <Photo src="/images/rebuild-separator-before.webp" alt="Worn separator as it arrived at CSI for rebuilding" />
                 <div className="card-body"><h3>Rebuilds and upgrades</h3><p className="muted">Bring older CSI and other makes up to today&apos;s standards for a fraction of new.</p><span className="more">See before and after</span></div>
               </Link>
               <div id="parts" className="card" style={{ scrollMarginTop: 96 }}>
-                <Placeholder label="Photo: machined parts on a bench" />
+                <div className="ph" style={{ background: "#fff", borderBottom: "1px solid var(--line)" }}><img src="/brand/csi-parts-logo.png" alt="CSI-Parts, a division of Converting Systems Inc." style={{ width: "80%", height: "auto" }} /></div>
                 <div className="card-body"><h3>CSI-Parts</h3><p className="muted">Replacement parts, plus reverse engineering and fabrication of custom and hard-to-find parts.</p><Link href="/contact" className="more">Ask about a part</Link></div>
               </div>
             </div>
@@ -68,7 +61,11 @@ export default async function Home() {
               <p className="lead" style={{ marginBottom: 24 }}>We strip it down, replace what&apos;s worn, update the controls and safety, and send it back ready to run.</p>
               <Link href="/rebuilds" className="btn btn-ghost">How rebuilds work</Link>
             </div>
-            <BeforeAfter before="Before photo: worn machine as it arrived" after="After photo: same machine, rebuilt and repainted" />
+            <BeforeAfter
+              before={{ src: "/images/rebuild-separator-before.webp", alt: "Bag separator as it arrived: worn green paint and old controls" }}
+              after={{ src: "/images/rebuild-separator-after.webp", alt: "The same separator after a CSI rebuild, repainted with new controls and guarding" }}
+              caption="Bag separator, before and after a CSI rebuild."
+            />
           </div>
         </section>
 
@@ -76,8 +73,8 @@ export default async function Home() {
           <div className="wrap">
             <p className="eyebrow">Case studies</p>
             <h2 className="h2">Proof from the plant floor</h2>
-            <div className="grid cols-3 mt-40">
-              {shown.map((c) => (
+            {cases.length ? <div className="grid cols-3 mt-40">
+              {cases.map((c) => (
                 <article key={c.slug} className="card flat">
                   <span className="tag">{c.industry}</span>
                   <h3 style={{ lineHeight: 1.2 }}>{c.title}</h3>
@@ -85,14 +82,14 @@ export default async function Home() {
                   <p className="small muted" style={{ marginTop: "auto" }}>{c.result}</p>
                 </article>
               ))}
-            </div>
+            </div> : <p className="lead">Blown and cast film, packaging, converting and printing plants across the US and overseas run CSI machines.</p>}
             <div className="chips mt-40"><b style={{ marginRight: 6 }}>Industries we serve:</b>{industries.map((i) => <span key={i} className="chip">{i}</span>)}</div>
           </div>
         </section>
 
         <section id="about" className="section tint">
           <div className="wrap split">
-            <Placeholder label="Photo: CSI shop and team" style={{ minHeight: 320 }} />
+            <Photo src="/images/rebuild-gec1008-after.webp" alt="A rebuilt winder on the CSI shop floor" />
             <div>
               <p className="eyebrow">Service</p>
               <h2 className="h2">We keep your line running</h2>

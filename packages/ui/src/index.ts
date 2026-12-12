@@ -1,7 +1,7 @@
 export * from "./types";
 export { Header } from "./Header";
 export { Footer } from "./Footer";
-export { Hero, PageHero, MediaFrame, FactsBar, Placeholder } from "./Hero";
+export { Hero, PageHero, MediaFrame, FactsBar, Photo, Placeholder } from "./Hero";
 export { JsonLd } from "./JsonLd";
 export { QuoteForm } from "./QuoteForm";
 export { QuoteSection } from "./QuoteSection";
