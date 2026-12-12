@@ -1,0 +1,34 @@
+// Homepage banner slides. Edit, add, remove or reorder these to change what the banner shows.
+// Each slide: eyebrow (small label), title, body, a button (cta), and either an image or a badge.
+import { quoteHref, type BannerSlide } from "@sites/ui";
+
+export const bannerSlides: BannerSlide[] = [
+  {
+    eyebrow: "CSI-Parts",
+    title: "The largest selection of seal bars, many ready to ship same day",
+    body: "Spec the seal bar you need with the Seal Bar Configurator on CSI-Parts.com, made in the USA with a 1-year warranty.",
+    cta: { label: "Configure a seal bar", href: "https://www.csi-parts.com", external: true },
+    image: { src: "/brand/csi-parts-logo.png", alt: "CSI-Parts, a division of Converting Systems Inc.", contain: true },
+  },
+  {
+    eyebrow: "New from CSI",
+    title: "Meet CSI's newest machine: the Cantilevered Torque Winder",
+    body: "Built in Schaumburg, Illinois, and backed by the team that services it.",
+    cta: { label: "See the Torque Winder", href: "/machines/cantilevered-torque-winders" },
+    image: { src: "/images/cantilevered-torque-winder.webp", alt: "CSI cantilevered torque winder", contain: true },
+  },
+  {
+    eyebrow: "Rebuilding Loaner Program",
+    title: "Keep running while we rebuild yours",
+    body: "Lease a loaner winder or bag machine for free while we bring your older machine back to like-new. Typical turnaround is 8 to 12 weeks.",
+    cta: { label: "Ask about a loaner", href: quoteHref({ need: "A loaner while we rebuild", message: "I'd like to ask about the Rebuilding Loaner Program." }) },
+    image: { src: "/images/rebuild-gec124-after.webp", alt: "Dual turret winder after a full CSI rebuild" },
+  },
+  {
+    eyebrow: "Trade show",
+    title: "See CSI at NPE2027 in Orlando",
+    body: "NPE: The Plastics Show runs May 3 to 7, 2027, at the Orange County Convention Center. Set up a time to meet our team.",
+    cta: { label: "Book a meeting at NPE", href: quoteHref({ need: "Not sure", message: "I'd like to meet the CSI team at NPE2027." }) },
+    badge: { big: "May 3–7, 2027", small: "NPE2027 · Orlando, Florida" },
+  },
+];
