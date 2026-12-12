@@ -403,8 +403,8 @@ export const machines: Machine[] = [
 
 /** Machines shown in the all-winders brochure that have no spec sheet of their own yet. */
 export const alsoBuilt = [
-  { name: "32\" Single Turret Winder", model: "Model 3001S", image: img("single-turret-winder-3001s", "CSI model 3001S 32-inch single turret winder") },
-  { name: "Cantilevered Torque Winder", model: "Ask for details", image: img("cantilevered-torque-winder", "CSI cantilevered torque winder") },
+  { name: "32\" Single Turret Winder", model: "Model 3001S", image: img("single-turret-winder-3001s", "CSI model 3001S 32-inch single turret winder"), href: "/contact" },
+  { name: "Cantilevered Torque Winder", model: "CSI's newest machine", image: img("cantilevered-torque-winder", "CSI cantilevered torque winder"), href: "/machines/cantilevered-torque-winders" },
 ];
 
 export const families = ["Winders", "Bag machines", "Separators"] as const;
@@ -423,3 +423,85 @@ export const allSheets = [
   { href: "/spec-sheets/csi-gec-1008d-rebuild.pdf", title: "GEC 1008D winder rebuild", group: "Rebuilds" },
   { href: "/spec-sheets/csi-bag-machine-rebuilding-services.pdf", title: "Bag machine rebuilding services", group: "Rebuilds" },
 ];
+
+/** Machine type pages, following Carrie's menu. */
+export type Category = {
+  slug: string;
+  name: string;
+  eyebrow: string;
+  summary: string;
+  intro: string[];
+  models: string[];
+  also?: string[];
+  subcategories?: { title: string; body: string; href: string; image: string }[];
+  image?: GalleryImage;
+  needs?: string[];
+};
+
+export const categories: Category[] = [
+  {
+    slug: "winders",
+    name: "Winders",
+    eyebrow: "New machines",
+    summary: "Single and dual turret center-driven winders, budget and coreless winders, trim winders, rewinders and unwinders, built to fit your application.",
+    intro: [
+      "CSI builds a range of winders and unwinders to fit your application, including single and dual turret center-driven winders with auto cutover, taper tension, individual spindle drives and touchscreen controls.",
+      "For older winders, CSI also offers on-site control upgrades and full rebuilds with new-machine features and a full warranty, for a fraction of the cost of a new winder.",
+    ],
+    models: [],
+    subcategories: [
+      { title: "Dual turret winders", body: "24\" and 30\" roll diameters, automatic transfers, layflats to 124\".", href: "/machines/dual-turret-winders", image: "/images/dual-turret-winder-3001.webp" },
+      { title: "Single turret winders", body: "From the compact 16\" 1900 to the 40\" 4001.", href: "/machines/single-turret-winders", image: "/images/single-turret-winder-4001.webp" },
+      { title: "Cantilevered torque winders", body: "CSI's newest machine.", href: "/machines/cantilevered-torque-winders", image: "/images/cantilevered-torque-winder.webp" },
+      { title: "Coreless winders", body: "The servo-driven Model 825, new, as a retrofit or as a rebuild.", href: "/machines/coreless-winder-825", image: "/images/coreless-winder-825-cutout.webp" },
+      { title: "Budget winders", body: "Simple 18\" winders in Standard and Cantilevered versions.", href: "/machines/budget-winders", image: "/images/budget-winder-cantilevered-cutout.webp" },
+      { title: "Unwinders", body: "Driven unwinders for your converting line.", href: "/machines/unwinders", image: "" },
+    ],
+  },
+  {
+    slug: "dual-turret-winders",
+    name: "Dual Turret Winders",
+    eyebrow: "Winders",
+    summary: "Fully PLC-controlled dual turret winders with automatic film transfers, in 24\" and 30\" roll diameters.",
+    intro: ["Every CSI dual turret winder has electronic taper tension, dancer-controlled AC vector spindle and nip drives, and a touchscreen with the machine's electrical drawings, training videos and manuals. Each is offered new, or as a complete rebuild of your older winder."],
+    models: ["dual-turret-winder-2401", "dual-turret-winder-3001", "dual-turret-winder-3011d"],
+  },
+  {
+    slug: "single-turret-winders",
+    name: "Single Turret Winders",
+    eyebrow: "Winders",
+    summary: "Single turret winders from the compact 16\" Model 1900 to the large-diameter 40\" Model 4001.",
+    intro: ["CSI's single turret winders cover small rolls with B.O.R. mode and automatic bag transfers, up to large 40\" rolls with automatic film transfers and linear lay-on."],
+    models: ["single-turret-winder-1900", "single-turret-winder-4001"],
+    also: ["32\" Single Turret Winder"],
+  },
+  {
+    slug: "cantilevered-torque-winders",
+    name: "Cantilevered Torque Winder",
+    eyebrow: "CSI's newest machine",
+    summary: "CSI's newest winder.",
+    intro: ["The Cantilevered Torque Winder is the newest machine in the CSI line. Call us for specs and a quote while we finish this page."],
+    models: [],
+    image: { src: "/images/cantilevered-torque-winder.webp", alt: "CSI cantilevered torque winder" },
+    needs: ["What it is for and who it suits (2 or 3 sentences)", "Key specs: roll diameter, layflat range, speed, power", "Standard features and options", "Photos from more angles, and a spec sheet PDF if there is one"],
+  },
+  {
+    slug: "unwinders",
+    name: "Unwinders",
+    eyebrow: "Winders",
+    summary: "Driven unwinders for your converting line.",
+    intro: ["Along with its winders, CSI builds driven unwinders, and rebuilds older unwinders to like-new condition. Call us to talk about your line."],
+    models: [],
+    needs: ["Which unwinders CSI builds and what they are used for", "Key specs and options", "Photos", "A spec sheet PDF if there is one"],
+  },
+  {
+    slug: "bag-machines",
+    name: "Bag Machines",
+    eyebrow: "New machines",
+    summary: "Servo-driven bag machines with ±1/32\" length control, set up entirely from a color touchscreen.",
+    intro: ["CSI's bag machines have servo-controlled head, shuttle and front chrome rolls, and are set up from a color touchscreen so nobody has to go inside an enclosure. Both models are offered new or as a complete rebuild of your older bag machine."],
+    models: ["bag-machine-1801", "bag-machine-1801e"],
+  },
+];
+
+export const getCategory = (slug: string) => categories.find((c) => c.slug === slug);

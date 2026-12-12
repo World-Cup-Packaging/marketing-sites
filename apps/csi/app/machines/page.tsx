@@ -47,7 +47,7 @@ export default function Machines() {
                     </Link>
                   ))}
                   {f === "Winders" ? alsoBuilt.map((a) => (
-                    <Link key={a.name} href="/contact" className="card">
+                    <Link key={a.name} href={a.href} className="card">
                       <img className="photo contain" src={a.image.src} alt={a.image.alt} loading="lazy" style={{ aspectRatio: "4 / 3" }} />
                       <div className="card-body">
                         <span className="tag">Also built</span>

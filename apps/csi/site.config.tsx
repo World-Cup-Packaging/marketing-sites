@@ -12,12 +12,47 @@ export const site: SiteConfig = {
     // CSI's own logo (penguin + wordmark), traced from their sign artwork. A redesign is planned; swap this file when it's ready.
     <img src="/brand/csi-logo.svg" alt="Converting Systems Inc." width={190} height={48} style={{ height: 48, width: "auto" }} />
   ),
+  // Menu follows Carrie's "Landing Pages" list (Master spreadsheet, Dec 2026).
   nav: [
-    { label: "New machines", href: "/machines" },
-    { label: "Rebuilds", href: "/rebuilds" },
-    { label: "CSI-Parts", href: "/#parts" },
-    { label: "Case studies", href: "/#cases" },
-    { label: "About", href: "/#about" },
+    { label: "New machines", href: "/machines", children: [
+      { label: "Winders", href: "/machines/winders", children: [
+        { label: "Dual turret winders", href: "/machines/dual-turret-winders" },
+        { label: "Single turret winders", href: "/machines/single-turret-winders" },
+        { label: "Cantilevered torque winders", href: "/machines/cantilevered-torque-winders" },
+        { label: "Coreless winders", href: "/machines/coreless-winder-825" },
+        { label: "Budget winders", href: "/machines/budget-winders" },
+        { label: "Unwinders", href: "/machines/unwinders" },
+      ] },
+      { label: "Bag machines", href: "/machines/bag-machines" },
+      { label: "Separators", href: "/machines/bag-separator" },
+    ] },
+    { label: "Rebuilds", href: "/rebuilds", children: [
+      { label: "Winders", href: "/rebuilds/winders" },
+      { label: "Bag machines", href: "/rebuilds/bag-machines" },
+      { label: "Separators", href: "/rebuilds/separators" },
+      { label: "Controls only", href: "/rebuilds/controls" },
+      { label: "Loaner Program", href: "/rebuilds/loaner-program" },
+    ] },
+    { label: "Add-ons", href: "/add-ons", children: [
+      { label: "Safety upgrades", href: "/add-ons/safety-upgrades" },
+      { label: "Edge trimmers", href: "/add-ons/edge-trimmers" },
+      { label: "Slit sealers", href: "/add-ons/slit-sealers" },
+    ] },
+    { label: "Service", href: "/service", children: [
+      { label: "Start-ups", href: "/service/start-ups" },
+      { label: "Post-sales support", href: "/service/post-sales-support" },
+    ] },
+    { label: "CSI-Parts", href: "/parts" },
+    { label: "Case studies", href: "/case-studies", children: [
+      { label: "Cantilevered Torque Winder", href: "/case-studies/cantilevered-torque-winder" },
+      { label: "Safety upgrades", href: "/case-studies/safety-upgrades" },
+    ] },
+    { label: "Industries", href: "/industries", children: [
+      { label: "Blown film", href: "/industries/blown-film" },
+      { label: "Paper", href: "/industries/paper" },
+      { label: "Non-woven", href: "/industries/non-woven" },
+    ] },
+    { label: "About", href: "/about" },
   ],
   phone: "847-519-0232",
   phoneHref: "tel:+18475190232",
@@ -41,8 +76,8 @@ export const site: SiteConfig = {
     "--on-dark-muted": "#d0dce7",
   },
   quoteFields: [
-    { name: "need", label: "I need", type: "select", options: ["A new machine", "A rebuild or upgrade", "Parts", "Not sure"] },
-    { name: "machine", label: "Machine type", type: "select", options: ["Winder", "Coreless winder", "Bag machine", "Separator", "Other"] },
+    { name: "need", label: "I need", type: "select", options: ["A new machine", "A rebuild or upgrade", "A loaner while we rebuild", "An add-on or safety upgrade", "Parts", "Service or support", "Not sure"] },
+    { name: "machine", label: "Machine type", type: "select", options: ["Not sure yet", "Dual turret winder", "Single turret winder", "Cantilevered torque winder", "Budget winder", "Coreless winder", "Unwinder", "Bag machine", "Separator", "Other"] },
     { name: "current", label: "Current make and model (optional)", type: "text" },
     { name: "name", label: "Name", type: "text", autoComplete: "name", required: true },
     { name: "company", label: "Company", type: "text", autoComplete: "organization" },

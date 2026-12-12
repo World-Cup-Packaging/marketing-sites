@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BeforeAfter, Footer, Gallery, Header, PageHero } from "@sites/ui";
+import { BeforeAfter, Footer, Gallery, Header, PageHero, quoteHref } from "@sites/ui";
 import { site } from "@/site.config";
 
 export const metadata: Metadata = {
@@ -40,6 +40,16 @@ const sets: { title: string; views: { label: string; before: Shot; after: Shot }
       { label: "Rear", before: shot("rebuild-separator-rear-before", "Bag separator before rebuild, rear"), after: shot("rebuild-separator-rear-after", "Bag separator after rebuild, rear") },
     ],
   },
+];
+
+const rebuildQuote = { need: "A rebuild or upgrade" };
+
+const subpages = [
+  { title: "Winders", body: "Complete tear-downs to drive-only rebuilds, GEC, Sano and more.", href: "/rebuilds/winders" },
+  { title: "Bag machines", body: "Servo conversions and upgrades for Gloucester, J&C, Samtech, Gamma and CSI.", href: "/rebuilds/bag-machines" },
+  { title: "Separators", body: "Older separators brought back to like-new.", href: "/rebuilds/separators" },
+  { title: "Controls only", body: "New controls installed in your plant, typically in 3 to 4 weeks.", href: "/rebuilds/controls" },
+  { title: "Loaner Program", body: "Run a free loaner while we rebuild yours.", href: "/rebuilds/loaner-program" },
 ];
 
 const services = [
@@ -86,12 +96,20 @@ function Pdf({ href, title }: { href: string; title: string }) {
 export default function Rebuilds() {
   return (
     <>
-      <Header site={site} current="/rebuilds" />
+      <Header site={site} current="/rebuilds" quote={rebuildQuote} />
       <main id="main">
         <PageHero crumb="Rebuilds" title="Same machine. Years more life." body="Rebuilding a proven machine often costs far less than buying new. We rebuild CSI equipment and other makes." />
         <section className="section">
           <div className="wrap grid cols-4">
             {steps.map(([t, b], i) => (<div key={t} className="card flat"><span className="step-num">{i + 1}</span><h3>{t}</h3><p className="muted">{b}</p></div>))}
+          </div>
+        </section>
+        <section className="section" style={{ paddingTop: 0 }}>
+          <div className="wrap">
+            <h2 className="h2" style={{ fontSize: 30, marginBottom: 20 }}>Rebuild services</h2>
+            <div className="grid cols-3">
+              {subpages.map((x) => (<Link key={x.href} href={x.href} className="card"><div className="card-body"><h3>{x.title}</h3><p className="muted">{x.body}</p><span className="more">Learn more</span></div></Link>))}
+            </div>
           </div>
         </section>
         <section className="section dark">
@@ -173,7 +191,7 @@ export default function Rebuilds() {
               <h2 className="h2" style={{ fontSize: 34, marginBottom: 10 }}>Have a machine that needs work?</h2>
               <p style={{ fontSize: 18 }}>Tell us the make and model and what it does today. We will call you to talk it through.</p>
             </div>
-            <Link href="/contact" className="btn">Get a quote</Link>
+            <Link href={quoteHref(rebuildQuote)} className="btn">Get a quote</Link>
           </div>
         </section>
       </main>

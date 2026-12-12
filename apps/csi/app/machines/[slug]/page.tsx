@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Footer, Gallery, Header, JsonLd } from "@sites/ui";
+import { Footer, Gallery, Header, JsonLd, PageHero, quoteHref } from "@sites/ui";
+import { Needs } from "@/components/ContentView";
+import { machineQuote } from "@/lib/quote";
 import { site } from "@/site.config";
-import { familySlug, getMachine, machines, type Machine } from "@/lib/catalog";
+import { alsoBuilt, categories, familySlug, getCategory, getMachine, machines, type Category, type Machine } from "@/lib/catalog";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return machines.map((m) => ({ slug: m.slug }));
+  return [...machines.map((m) => ({ slug: m.slug })), ...categories.map((c) => ({ slug: c.slug }))];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const m = getMachine((await params).slug);
+  const slug = (await params).slug;
+  const c = getCategory(slug);
+  if (c) return { title: c.name, description: c.summary, alternates: { canonical: `/machines/${c.slug}` } };
+  const m = getMachine(slug);
   if (!m) return {};
   const title = `${m.name}, ${m.model}`;
   return {
@@ -41,8 +46,12 @@ function SheetLink({ m }: { m: Machine }) {
 }
 
 export default async function MachinePage({ params }: { params: Promise<{ slug: string }> }) {
-  const m = getMachine((await params).slug);
+  const slug = (await params).slug;
+  const cat = getCategory(slug);
+  if (cat) return <CategoryView c={cat} />;
+  const m = getMachine(slug);
   if (!m) notFound();
+  const quote = machineQuote(m);
   const related = m.related.map(getMachine).filter((r): r is Machine => Boolean(r));
   const lists = [
     { title: "Standard features", items: m.standard },
@@ -52,7 +61,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <Header site={site} current="/machines" />
+      <Header site={site} current="/machines" quote={quote} />
       <main id="main">
         <JsonLd data={{
           "@context": "https://schema.org", "@type": "Product",
@@ -77,7 +86,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
                   {m.keySpecs.map((k) => (<div key={k.small}><b>{k.big}</b><span>{k.small}</span></div>))}
                 </div>
                 <div className="btn-row" style={{ marginBottom: 20 }}>
-                  <Link href="/contact" className="btn btn-primary">Get a quote</Link>
+                  <Link href={quoteHref(quote)} className="btn btn-primary">Get a quote</Link>
                   <a href={site.phoneHref} className="btn btn-outline">Call {site.phone}</a>
                 </div>
                 <SheetLink m={m} />
@@ -150,9 +159,79 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
               <h2 className="h2" style={{ fontSize: 34, marginBottom: 10 }}>Want a quote on the {m.model}?</h2>
               <p style={{ fontSize: 18 }}>Tell us your film, roll size and line. We will call you back with the right setup and options.</p>
             </div>
-            <Link href="/contact" className="btn">Get a quote</Link>
+            <Link href={quoteHref(quote)} className="btn">Get a quote</Link>
           </div>
         </section>
+      </main>
+      <Footer site={site} />
+    </>
+  );
+}
+
+function MachineCard({ m }: { m: Machine }) {
+  return (
+    <Link href={`/machines/${m.slug}`} className="card">
+      <img className="photo contain" src={m.images[0].src} alt={m.images[0].alt} loading="lazy" style={{ aspectRatio: "4 / 3" }} />
+      <div className="card-body">
+        <span className="tag">{m.type}</span>
+        <h3>{m.name}</h3>
+        <p style={{ fontWeight: 600, color: "var(--accent-text)", margin: 0 }}>{m.model}</p>
+        <p className="muted">{m.summary}</p>
+        <span className="more">Specs and photos</span>
+      </div>
+    </Link>
+  );
+}
+
+/** A machine type page, e.g. Dual Turret Winders, listing its models. */
+function CategoryView({ c }: { c: Category }) {
+  const models = c.models.map(getMachine).filter((m): m is Machine => Boolean(m));
+  const also = alsoBuilt.filter((a) => c.also?.includes(a.name));
+  const machineType = models[0]?.type ?? (c.slug === "cantilevered-torque-winders" ? "Cantilevered torque winder" : c.slug === "unwinders" ? "Unwinder" : undefined);
+  const quote = { need: "A new machine", ...(machineType ? { machine: machineType } : {}), message: `I'd like to ask about ${c.name.toLowerCase()}.` };
+  return (
+    <>
+      <Header site={site} current="/machines" quote={quote} />
+      <main id="main">
+        <PageHero crumb={`New machines / ${c.eyebrow === "New machines" ? c.name : `${c.eyebrow} / ${c.name}`}`} title={c.name} body={c.summary} />
+        <section className="section" style={{ paddingBottom: 40 }}>
+          <div className={`wrap${c.image ? " product-top" : ""}`}>
+            {c.image ? <Gallery images={[c.image]} label={`${c.name} photos`} /> : null}
+            <div style={{ maxWidth: "44em" }}>
+              {c.intro.map((p) => (<p key={p.slice(0, 30)} style={{ fontSize: 18, marginBottom: 16 }}>{p}</p>))}
+              <div className="btn-row" style={{ marginTop: 12 }}>
+                <Link href={quoteHref(quote)} className="btn btn-primary">Get a quote</Link>
+                <a href={site.phoneHref} className="btn btn-outline">Call {site.phone}</a>
+              </div>
+            </div>
+          </div>
+        </section>
+        {models.length || also.length ? (
+          <section className="section" style={{ paddingTop: 0 }}>
+            <div className="wrap grid cols-3">
+              {models.map((m) => (<MachineCard key={m.slug} m={m} />))}
+              {also.map((a) => (
+                <Link key={a.name} href={quoteHref({ need: "A new machine", machine: models[0]?.type ?? "Other", message: `I'd like specs on the ${a.name}, ${a.model}.` })} className="card">
+                  <img className="photo contain" src={a.image.src} alt={a.image.alt} loading="lazy" style={{ aspectRatio: "4 / 3" }} />
+                  <div className="card-body"><span className="tag">Also built</span><h3>{a.name}</h3><p style={{ fontWeight: 600, color: "var(--accent-text)", margin: 0 }}>{a.model}</p><p className="muted">Ask us for specs on this model.</p><span className="more">Ask about it</span></div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+        {c.subcategories?.length ? (
+          <section className="section" style={{ paddingTop: 0 }}>
+            <div className="wrap grid cols-3">
+              {c.subcategories.map((sc) => (
+                <Link key={sc.href} href={sc.href} className="card">
+                  {sc.image ? <img className="photo contain" src={sc.image} alt="" loading="lazy" style={{ aspectRatio: "4 / 3" }} /> : null}
+                  <div className="card-body"><h3>{sc.title}</h3><p className="muted">{sc.body}</p><span className="more">See {sc.title.toLowerCase()}</span></div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        ) : null}
+        {c.needs?.length ? <section className="section" style={{ paddingTop: 0 }}><div className="wrap"><Needs items={c.needs} /></div></section> : null}
       </main>
       <Footer site={site} />
     </>

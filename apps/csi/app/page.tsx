@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { getCaseStudies } from "@sites/data";
-import { BeforeAfter, FactsBar, Footer, Header, Hero, MediaFrame, Photo, QuoteSection } from "@sites/ui";
+import { Banner, BeforeAfter, FactsBar, Footer, Header, Hero, MediaFrame, Photo, QuoteSection, quoteHref } from "@sites/ui";
+import { bannerSlides } from "@/lib/banner";
 import { site } from "@/site.config";
 import { submitQuote } from "./actions";
 
 export const revalidate = 3600;
 
-const industries = ["Blown film", "Cast film", "Packaging", "Converting", "Printing", "Steel"];
+const industries = [["Blown film", "/industries/blown-film"], ["Paper", "/industries/paper"], ["Non-woven", "/industries/non-woven"]];
 
 export default async function Home() {
   const cases = await getCaseStudies("csi");
@@ -14,6 +15,7 @@ export default async function Home() {
     <>
       <Header site={site} />
       <main id="main">
+        <Banner slides={bannerSlides} label="CSI news and offers" />
         <Hero
           eyebrow="American-made plastics machinery"
           title="Winders and bag machines that earn their keep."
@@ -47,7 +49,7 @@ export default async function Home() {
               </Link>
               <div id="parts" className="card" style={{ scrollMarginTop: 96 }}>
                 <div className="ph" style={{ background: "#fff", borderBottom: "1px solid var(--line)" }}><img src="/brand/csi-parts-logo.png" alt="CSI-Parts, a division of Converting Systems Inc." style={{ width: "80%", height: "auto" }} /></div>
-                <div className="card-body"><h3>CSI-Parts</h3><p className="muted">Replacement parts, plus reverse engineering and fabrication of custom and hard-to-find parts.</p><Link href="/contact" className="more">Ask about a part</Link></div>
+                <div className="card-body"><h3>CSI-Parts</h3><p className="muted">Replacement parts, plus reverse engineering and fabrication of custom and hard-to-find parts.</p><Link href="/parts" className="more">See CSI-Parts</Link></div>
               </div>
             </div>
           </div>
@@ -83,7 +85,7 @@ export default async function Home() {
                 </article>
               ))}
             </div> : <p className="lead">Blown and cast film, packaging, converting and printing plants across the US and overseas run CSI machines.</p>}
-            <div className="chips mt-40"><b style={{ marginRight: 6 }}>Industries we serve:</b>{industries.map((i) => <span key={i} className="chip">{i}</span>)}</div>
+            <div className="chips mt-40"><b style={{ marginRight: 6 }}>Industries we serve:</b>{industries.map(([i, href]) => <Link key={i} href={href} className="chip">{i}</Link>)}</div>
           </div>
         </section>
 
@@ -94,7 +96,7 @@ export default async function Home() {
               <p className="eyebrow">Service</p>
               <h2 className="h2">We keep your line running</h2>
               <p className="lead" style={{ marginBottom: 24 }}>Already run CSI equipment? Soon you will be able to log in to see your machines, parts lists and manuals, and order parts without the phone tag.</p>
-              <Link href="/login" className="btn btn-outline">Customer login</Link>
+              <div className="btn-row"><Link href="/service" className="btn btn-primary">Our service</Link><Link href="/login" className="btn btn-outline">Customer login</Link></div>
             </div>
           </div>
         </section>

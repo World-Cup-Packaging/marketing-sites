@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Company } from "@sites/data";
 
-export type NavItem = { label: string; href: string };
+export type NavItem = { label: string; href: string; children?: NavItem[] };
 
 export type FormField = {
   name: string;
