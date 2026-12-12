@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getCaseStudies } from "@sites/data";
-import { Banner, BeforeAfter, FactsBar, Footer, Header, Hero, MediaFrame, Photo, QuoteSection, quoteHref } from "@sites/ui";
+import { Banner, BeforeAfter, FactsBar, Footer, Header, Photo, QuoteSection, quoteHref } from "@sites/ui";
 import { bannerSlides } from "@/lib/banner";
 import { site } from "@/site.config";
 import { submitQuote } from "./actions";
@@ -15,17 +15,7 @@ export default async function Home() {
     <>
       <Header site={site} />
       <main id="main">
-        <Banner slides={bannerSlides} label="CSI news and offers" />
-        <Hero
-          eyebrow="American-made plastics machinery"
-          title="Winders and bag machines that earn their keep."
-          body="New machines built to your line, rebuilds that put older equipment back to work, and the hard-to-find parts that keep it all running."
-          actions={<>
-            <Link href="/contact" className="btn btn-primary">Get a quote</Link>
-            <Link href="/rebuilds" className="btn btn-ghost">See a rebuild</Link>
-          </>}
-          media={<MediaFrame caption="A dual turret winder after a full CSI rebuild: new controls, safety guarding and paint."><Photo src="/images/rebuild-gec124-after.webp" alt="Rebuilt dual turret winder in CSI blue and white with a touchscreen control cabinet" eager /></MediaFrame>}
-        />
+        <Banner slides={bannerSlides} label="Converting Systems Inc." />
         <FactsBar items={[
           { big: "New machines", small: "Winders, bag machines, separators" },
           { big: "Rebuilds", small: "Older machines brought up to date" },

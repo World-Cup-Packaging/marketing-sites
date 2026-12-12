@@ -2,7 +2,16 @@
 // Each slide: eyebrow (small label), title, body, a button (cta), and either an image or a badge.
 import { quoteHref, type BannerSlide } from "@sites/ui";
 
+// The first slide is the page's main headline, so keep it about CSI as a whole.
 export const bannerSlides: BannerSlide[] = [
+  {
+    eyebrow: "American-made plastics machinery",
+    title: "Winders and bag machines that earn their keep",
+    body: "New machines built to your line, rebuilds that put older equipment back to work, and the hard-to-find parts that keep it all running.",
+    cta: { label: "Get a quote", href: "/contact" },
+    cta2: { label: "See a rebuild", href: "/rebuilds" },
+    image: { src: "/images/rebuild-gec124-after.webp", alt: "Rebuilt dual turret winder in CSI blue and white with a touchscreen control cabinet" },
+  },
   {
     eyebrow: "CSI-Parts",
     title: "The largest selection of seal bars, many ready to ship same day",
@@ -22,7 +31,7 @@ export const bannerSlides: BannerSlide[] = [
     title: "Keep running while we rebuild yours",
     body: "Lease a loaner winder or bag machine for free while we bring your older machine back to like-new. Typical turnaround is 8 to 12 weeks.",
     cta: { label: "Ask about a loaner", href: quoteHref({ need: "A loaner while we rebuild", message: "I'd like to ask about the Rebuilding Loaner Program." }) },
-    image: { src: "/images/rebuild-gec124-after.webp", alt: "Dual turret winder after a full CSI rebuild" },
+    image: { src: "/images/rebuild-gec1008-after.webp", alt: "Winder after a full CSI rebuild" },
   },
   {
     eyebrow: "Trade show",
