@@ -9,8 +9,9 @@ export const site: SiteConfig = {
   description:
     "American-made plastics machinery: new winders, coreless winders, bag machines and separators, rebuilds of older equipment, and hard-to-find parts through CSI-Parts. Schaumburg, Illinois.",
   logo: (
-    // CSI's own logo (penguin + wordmark), traced from their sign artwork. A redesign is planned; swap this file when it's ready.
-    <img src="/brand/csi-logo.svg" alt="Converting Systems Inc." width={190} height={48} style={{ height: 48, width: "auto" }} />
+    // CSI's refreshed logo (penguin tile + CSI wordmark), Steve's pick on 2026-12-12. The older two-penguin
+    // logo is kept as /brand/csi-logo-classic.svg. Dark-background and one-color versions are in /brand too.
+    <img src="/brand/csi-logo.svg" alt="Converting Systems Inc." width={200} height={56} style={{ height: 56, width: "auto" }} />
   ),
   nav: [
     { label: "New machines", href: "/machines" },
