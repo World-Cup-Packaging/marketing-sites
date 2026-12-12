@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProducts } from "@sites/data";
-import { Footer, Header, PageHero, Placeholder } from "@sites/ui";
+import { Footer, Header, PageHero, Photo, Placeholder } from "@sites/ui";
 import { site } from "@/site.config";
+import { photos } from "@/lib/photos";
 
 export const revalidate = 3600;
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ const options = [
   ["Parts and service", "Replacement and custom parts through CSI-Parts, from the team that built the machine."],
   ["Rebuild instead", "Have an older machine? A rebuild can cost far less than new."],
 ];
+
 
 export default async function Machines() {
   const products = await getProducts("csi");
@@ -38,7 +40,7 @@ export default async function Machines() {
                 <div className="grid cols-4">
                   {products.filter((p) => p.category === g).map((p) => (
                     <Link key={p.slug} href={`/machines/${p.slug}`} className="card">
-                      <Placeholder label={`Photo: ${p.name}`} />
+                      {photos[p.slug] ? <Photo src={photos[p.slug].src} alt={photos[p.slug].alt} /> : <Placeholder label={`Photo: ${p.name}`} />}
                       <div className="card-body">
                         <span className="tag">{p.category}</span>
                         <h3>{p.name}</h3>

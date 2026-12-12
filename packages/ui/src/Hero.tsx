@@ -51,6 +51,11 @@ export function FactsBar({ items }: { items: { big: string; small: string }[] })
   );
 }
 
+/** A real photo. Fills its box and keeps a steady shape (4:3 unless told otherwise). */
+export function Photo({ src, alt, ratio = "4 / 3", style, eager }: { src: string; alt: string; ratio?: string; style?: React.CSSProperties; eager?: boolean }) {
+  return <img className="photo" src={src} alt={alt} loading={eager ? "eager" : "lazy"} style={{ aspectRatio: ratio, ...style }} />;
+}
+
 export function Placeholder({ label, style }: { label: string; style?: React.CSSProperties }) {
   return <div className="ph" style={style}>[{label}]</div>;
 }

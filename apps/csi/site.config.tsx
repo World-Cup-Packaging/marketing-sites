@@ -9,17 +9,8 @@ export const site: SiteConfig = {
   description:
     "American-made plastics machinery: new winders, coreless winders, bag machines and separators, rebuilds of older equipment, and hard-to-find parts through CSI-Parts. Schaumburg, Illinois.",
   logo: (
-    <>
-      {/* Placeholder penguin mark. Replace with the real CSI penguin logo file. */}
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
-        <circle cx="20" cy="20" r="19" fill="#0e1d2b" />
-        <ellipse cx="20" cy="23" rx="9" ry="12" fill="#fff" />
-        <circle cx="17" cy="15" r="1.6" fill="#0e1d2b" />
-        <circle cx="23" cy="15" r="1.6" fill="#0e1d2b" />
-        <path d="M18 18.5h4l-2 3z" fill="#8fd3f4" />
-      </svg>
-      <span className="brand-name"><b>CONVERTING SYSTEMS</b><span>INC. · CSI-PARTS</span></span>
-    </>
+    // CSI's own logo (penguin + wordmark), traced from their sign artwork. A redesign is planned; swap this file when it's ready.
+    <img src="/brand/csi-logo.svg" alt="Converting Systems Inc." width={190} height={48} style={{ height: 48, width: "auto" }} />
   ),
   nav: [
     { label: "New machines", href: "/machines" },
@@ -30,19 +21,20 @@ export const site: SiteConfig = {
   ],
   phone: "847-519-0232",
   phoneHref: "tel:+18475190232",
-  email: "info@convertingsystems.com",
+  email: "sales@convertingsystems.com",
   address: { street: "1045 E. Remington Rd.", city: "Schaumburg", region: "IL", zip: "60173" },
   theme: {
-    "--ink": "#0e1d2b",
-    "--ink-deep": "#08131d",
-    "--ink-mid": "#17304a",
-    "--accent": "#8fd3f4",
-    "--accent-strong": "#8fd3f4",
-    "--accent-ink": "#0e1d2b",
-    "--accent-text": "#1d6a99",
-    "--accent-on-dark": "#8fd3f4",
-    "--tint": "#eef5fa",
-    "--photo": "#e3eef6",
+    // CSI blue (#006699) comes from their logo and brochures.
+    "--ink": "#0f2433",
+    "--ink-deep": "#0a1a26",
+    "--ink-mid": "#1b3a50",
+    "--accent": "#006699",
+    "--accent-strong": "#006699",
+    "--accent-ink": "#ffffff",
+    "--accent-text": "#006699",
+    "--accent-on-dark": "#7cc4e8",
+    "--tint": "#eef5f9",
+    "--photo": "#e3eef5",
     "--muted": "#44566a",
     "--line": "#e1e9f0",
     "--line-strong": "#a3b6c6",

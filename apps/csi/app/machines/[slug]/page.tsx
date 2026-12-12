@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProduct, getProducts } from "@sites/data";
-import { Footer, Header, JsonLd, PageHero, Placeholder } from "@sites/ui";
+import { Footer, Header, JsonLd, PageHero, Photo, Placeholder } from "@sites/ui";
 import { site } from "@/site.config";
+import { photos } from "@/lib/photos";
 
 export const revalidate = 3600;
 
@@ -28,7 +29,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
         <PageHero crumb={p.name} title={p.name} body={p.summary} />
         <section className="section">
           <div className="wrap split" style={{ alignItems: "start" }}>
-            <Placeholder label={`Photo or video: ${p.name}`} style={{ minHeight: 380 }} />
+            {photos[p.slug] ? <Photo src={photos[p.slug].src} alt={photos[p.slug].alt} eager /> : <Placeholder label={`Photo or video: ${p.name}`} style={{ minHeight: 380 }} />}
             <div>
               <p className="lead" style={{ marginBottom: 24 }}>{p.details}</p>
               {p.specs.length ? (
