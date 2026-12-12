@@ -17,7 +17,7 @@ export const bannerSlides: BannerSlide[] = [
     title: "The largest selection of seal bars, many ready to ship same day",
     body: "Spec the seal bar you need with the Seal Bar Configurator on CSI-Parts.com, made in the USA with a 1-year warranty.",
     cta: { label: "Configure a seal bar", href: "https://www.csi-parts.com", external: true },
-    image: { src: "/brand/csi-parts-logo.png", alt: "CSI-Parts, a division of Converting Systems Inc.", contain: true },
+    image: { src: "/brand/csi-parts-logo.svg", alt: "CSI-Parts, a division of Converting Systems Inc.", contain: true },
   },
   {
     eyebrow: "New from CSI",
