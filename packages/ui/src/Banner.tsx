@@ -8,6 +8,8 @@ export type BannerSlide = {
   title: string;
   body: string;
   cta: { label: string; href: string; external?: boolean };
+  /** Optional second, outlined button. */
+  cta2?: { label: string; href: string };
   /** A photo on the right. Leave out to show `badge` instead. */
   image?: { src: string; alt: string; contain?: boolean };
   /** Big text block shown when there is no photo, e.g. dates. */
@@ -50,11 +52,12 @@ export function Banner({ slides, interval = 7000, label = "Highlights" }: { slid
             <div className="wrap banner-grid">
               <div className="banner-text">
                 <p className="eyebrow">{s.eyebrow}</p>
-                <h2>{s.title}</h2>
+                {i === 0 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
                 <p className="banner-body">{s.body}</p>
                 {s.cta.external
                   ? <a className="btn btn-primary" href={s.cta.href} target="_blank" rel="noopener">{s.cta.label}</a>
                   : <Link className="btn btn-primary" href={s.cta.href}>{s.cta.label}</Link>}
+                {s.cta2 ? <Link className="btn btn-ghost" href={s.cta2.href}>{s.cta2.label}</Link> : null}
               </div>
               {s.image ? (
                 <div className={`banner-media${s.image.contain ? " contain" : ""}`}><img src={s.image.src} alt={s.image.alt} loading={i === 0 ? "eager" : "lazy"} /></div>
