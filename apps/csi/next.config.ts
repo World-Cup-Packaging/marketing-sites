@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  transpilePackages: ["@sites/ui", "@sites/data"],
+  transpilePackages: ["@sites/ui", "@sites/data", "@sites/content"],
   // Old placeholder machine pages now point to the real model pages.
   async redirects() {
     return [

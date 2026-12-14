@@ -1,6 +1,6 @@
 // What the "Get a quote" buttons fill in on the quote form, depending on the page they're on.
 import type { QuotePrefill } from "@sites/ui";
-import type { Machine } from "./catalog";
+import type { Machine } from "@sites/content/csi";
 
 export const machineQuote = (m: Machine): QuotePrefill => ({
   need: "A new machine",

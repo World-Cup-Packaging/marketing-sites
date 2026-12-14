@@ -1,6 +1,7 @@
 // Homepage banner slides. Edit, add, remove or reorder these to change what the banner shows.
 // Each slide: eyebrow (small label), title, body, a button (cta), and either an image or a badge.
-import { quoteHref, type BannerSlide } from "@sites/ui";
+import type { BannerSlide } from "@sites/ui";
+import { quoteHref } from "@sites/ui/prefill";
 
 // The first slide is the page's main headline, so keep it about CSI as a whole.
 export const bannerSlides: BannerSlide[] = [
