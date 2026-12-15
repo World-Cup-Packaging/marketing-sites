@@ -88,14 +88,43 @@ export async function getCaseStudies(company: Company): Promise<CaseStudy[]> {
   return (data ?? []) as CaseStudy[];
 }
 
-// Saves a quote request. Returns true when it was stored.
-export async function saveQuoteRequest(q: QuoteRequest): Promise<boolean> {
+/**
+ * Saves a quote request. Returns true when it was stored somewhere it will be seen.
+ *
+ * 1. The website editor's Inbox (when CMS_URL and QUOTE_INTAKE_SECRET are set):
+ *    the editor saves it and emails it to the website's sales address.
+ * 2. Otherwise the older Supabase table, if that's set up.
+ * 3. Otherwise (a site not connected yet) it's only written to the server log.
+ */
+export async function saveQuoteRequest(q: QuoteRequest & { ipHash?: string; spamReason?: string }): Promise<boolean> {
+  const intakeBase = (process.env.QUOTE_INTAKE_URL || process.env.CMS_URL)?.replace(/\/+$/, "");
+  const secret = process.env.QUOTE_INTAKE_SECRET;
+  if (intakeBase && secret) {
+    try {
+      const res = await fetch(`${intakeBase}/api/quote-intake`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-quote-secret": secret },
+        body: JSON.stringify({
+          company: q.company, name: q.name, companyName: q.company_name, contact: q.contact,
+          answers: q.answers, message: q.message, page: q.page, ipHash: q.ipHash, spamReason: q.spamReason,
+        }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (res.ok) return true;
+      console.error(`QUOTE REQUEST NOT SAVED: editor said ${res.status} ${await res.text().catch(() => "")}`, JSON.stringify(q));
+    } catch (e) {
+      console.error(`QUOTE REQUEST NOT SAVED: could not reach the editor: ${(e as Error).message}`, JSON.stringify(q));
+    }
+    return false;
+  }
   const c = db();
   if (!c) {
-    console.log("Quote request (Supabase not connected yet):", JSON.stringify(q));
+    console.warn("Quote request NOT SAVED (this site isn't connected to the editor yet: set CMS_URL and QUOTE_INTAKE_SECRET):", JSON.stringify(q));
     return true;
   }
-  const { error } = await c.from("quote_requests").insert(q);
+  const { ipHash: _ip, spamReason: _spam, ...row } = q;
+  const { error } = await c.from("quote_requests").insert(row);
   if (error) {
     console.error("Could not save quote request:", error.message);
     return false;

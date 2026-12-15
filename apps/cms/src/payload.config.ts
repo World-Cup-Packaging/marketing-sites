@@ -12,8 +12,10 @@ import { MachineTypes } from "./collections/MachineTypes";
 import { Machines } from "./collections/Machines";
 import { Media } from "./collections/Media";
 import { Pages } from "./collections/Pages";
+import { QuoteRequests } from "./collections/QuoteRequests";
 import { Tenants } from "./collections/Tenants";
 import { Users } from "./collections/Users";
+import { quoteIntake } from "./endpoints/quoteIntake";
 import { migrations } from "./migrations";
 import { previewPaths, previewUrl } from "./preview";
 import { loadStarterContent } from "./seed";
@@ -43,7 +45,7 @@ export default buildConfig({
       ],
     },
   },
-  collections: [Pages, Machines, MachineTypes, CaseStudies, Banners, Media, Tenants, Users].map(withPreview),
+  collections: [QuoteRequests, Pages, Machines, MachineTypes, CaseStudies, Banners, Media, Tenants, Users].map(withPreview),
   db: postgresAdapter({
     pool: { connectionString: env.DATABASE_URI, max: 3 },
     // Kept in its own "payload" schema, away from Supabase's public API.
@@ -57,6 +59,7 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   graphQL: { disable: true },
   endpoints: [
+    quoteIntake,
     {
       // Unpublished content for a website in preview mode. Asked for by the website's
       // server with the shared PREVIEW_SECRET, never by browsers.
@@ -107,6 +110,7 @@ export default buildConfig({
         "case-studies": {},
         media: {},
         banners: { isGlobal: true },
+        "quote-requests": {},
       },
       userHasAccessToAllTenants: (user) => isSuperAdmin(user),
     }),

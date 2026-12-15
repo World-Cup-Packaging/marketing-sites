@@ -25,5 +25,13 @@ export const Tenants: CollectionConfig = {
       admin: { description: "Short code the website asks for, e.g. csi. Don't change it once the site is live." },
     },
     { name: "siteUrl", label: "Website address", type: "text", admin: { description: "e.g. https://convertingsystems.com" } },
+    {
+      name: "quoteEmail",
+      label: "Email quote requests to",
+      type: "text",
+      // Hidden from the public websites (this collection is otherwise public).
+      access: { read: ({ req }) => Boolean(req.user) },
+      admin: { description: "Where each \"Get a quote\" request is emailed. Separate several addresses with commas. Leave empty to only keep them in the editor's Inbox." },
+    },
   ],
 };
