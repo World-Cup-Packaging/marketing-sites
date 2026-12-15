@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { publishedOrSignedIn } from "../access";
-import { lines, media, paragraphs, photoList, sortOrder } from "../fields";
+import { lines, media, paragraphs, photoList, seo, sortOrder } from "../fields";
 
 /** Text pages: rebuild services, add-ons, service, industries, about and so on. */
 export const Pages: CollectionConfig = {
@@ -105,6 +105,7 @@ export const Pages: CollectionConfig = {
             { name: "cta", label: "Closing call to action", type: "group", fields: [{ name: "title", type: "text" }, { name: "body", type: "textarea" }] },
           ],
         },
+        { label: "Search & sharing", fields: [seo] },
         {
           label: "Still to come",
           fields: [lines("needs", "Still to come", "Shown on the page in a dashed box (\"Still to come from CSI\") until the real content is in. Remove a line once it's done.")],

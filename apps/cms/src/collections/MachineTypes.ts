@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { publishedOrSignedIn } from "../access";
-import { lines, media, paragraphs, photoList, slug, sortOrder } from "../fields";
+import { lines, media, paragraphs, photoList, seo, slug, sortOrder } from "../fields";
 
 /** Machine type pages, e.g. Dual Turret Winders, that list several machines. */
 export const MachineTypes: CollectionConfig = {
@@ -33,5 +33,6 @@ export const MachineTypes: CollectionConfig = {
     media("image", "Main photo"),
     photoList("gallery", "More photos", "Optional. Shown as a gallery on the type page; the first photo is the big one."),
     lines("needs", "Still to come", "Shown in a dashed box until the real content is in."),
+    seo,
   ],
 };

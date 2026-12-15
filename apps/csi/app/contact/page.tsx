@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { Footer, Header, PageHero, QuoteSection, readPrefill } from "@sites/ui";
 import { site } from "@/site.config";
+import { pageMeta } from "@/lib/seo";
 import { submitQuote } from "../actions";
 
-export const metadata: Metadata = { title: "Get a quote", description: "Tell Converting Systems about your line and we will call you.", alternates: { canonical: "/contact" } };
+export const metadata: Metadata = pageMeta({
+  title: "Get a quote",
+  description: `Get a quote from Converting Systems Inc. on a new winder, bag machine or separator, a rebuild, parts or service. Or call ${site.phone}.`,
+  path: "/contact",
+});
 
 export default async function Contact({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const defaults = readPrefill(await searchParams, site.quoteFields);

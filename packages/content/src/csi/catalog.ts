@@ -3,6 +3,7 @@
 // This is the starting content. Once the editor (apps/cms) is set up, CSI edits it there
 // and the site reads the editor; this file is then only the backup if the editor is down.
 import type { GalleryImage } from "@sites/ui";
+import type { Seo } from "./pages";
 
 export type Spec = { label: string; value: string };
 
@@ -26,6 +27,7 @@ export type Machine = {
   images: GalleryImage[];
   sheet?: { href: string; title: string };
   related: string[];
+  seo?: Seo;
 };
 
 const img = (file: string, alt: string, caption?: string): GalleryImage => ({ src: `/images/${file}.webp`, alt, caption });
@@ -458,6 +460,7 @@ export type Category = {
   /** More photos for the type page; the first is the big one. Falls back to `image`. */
   gallery?: GalleryImage[];
   needs?: string[];
+  seo?: Seo;
 };
 
 export const categories: Category[] = [

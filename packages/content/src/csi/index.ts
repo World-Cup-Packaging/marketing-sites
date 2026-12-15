@@ -4,9 +4,9 @@ import { cache } from "react";
 import { cmsFileUrl, cmsFind, cmsLines, cmsParagraphs } from "@sites/data";
 import type { BannerSlide, GalleryImage } from "@sites/ui";
 import * as fallback from "./static";
-import type { Block, Category, ContentPage, Machine, Shot } from "./static";
+import type { Block, Category, ContentPage, Machine, Seo, Shot } from "./static";
 
-export type { Block, Category, ContentPage, Machine, Shot, Spec } from "./static";
+export type { Block, Category, ContentPage, Machine, Seo, Shot, Spec } from "./static";
 export { alsoBuilt } from "./static";
 
 // ---- Shapes of what the editor sends back (only the parts we use) ----
@@ -14,6 +14,7 @@ type Media = { url?: string | null; alt?: string | null; filename?: string | nul
 type Lines = { text?: string | null }[] | null | undefined;
 type Link = { label?: string | null; href?: string | null; external?: boolean | null };
 type Sheet = { file?: Media; title?: string | null };
+type CmsSeo = { title?: string | null; description?: string | null; image?: Media } | null | undefined;
 
 type CmsPage = {
   path: string; title: string; eyebrow?: string | null; summary?: string | null;
@@ -24,6 +25,7 @@ type CmsPage = {
     beforeAfter?: { before?: Media; after?: Media; caption?: string | null }[] | null;
   }[] | null;
   links?: Link[] | null; sheets?: Sheet[] | null; needs?: Lines; cta?: { title?: string | null; body?: string | null } | null;
+  seo?: CmsSeo;
 };
 type CmsMachine = {
   id: number | string; slug: string; name: string; model?: string | null; family?: string | null; type?: string | null;
@@ -32,12 +34,14 @@ type CmsMachine = {
   specs?: { label: string; value: string }[] | null; footprint?: { label: string; value: string }[] | null; footprintNote?: string | null;
   images?: { image?: Media; caption?: string | null }[] | null; sheet?: Sheet | null;
   related?: ({ slug?: string } | number | string)[] | null;
+  seo?: CmsSeo;
 };
 type CmsCategory = {
   slug: string; name: string; eyebrow?: string | null; summary?: string | null; intro?: string | null;
   models?: ({ slug?: string } | number | string)[] | null; also?: Lines; needs?: Lines; image?: Media;
   gallery?: { image?: Media; caption?: string | null }[] | null;
   subcategories?: { title: string; body?: string | null; href: string; image?: Media }[] | null;
+  seo?: CmsSeo;
 };
 type CmsBanner = {
   slides?: {
@@ -56,6 +60,10 @@ const hasFile = (r: { image?: Media }) => Boolean(src(r.image));
 const slugOf = (r: { slug?: string } | number | string) => (typeof r === "object" ? r.slug : undefined);
 const sheet = (s: Sheet | null | undefined) => (s && src(s.file) ? { href: src(s.file), title: s.title || alt(s.file) || "Spec sheet" } : undefined);
 const opt = <T,>(list: T[]) => (list.length ? list : undefined);
+const toSeo = (s: CmsSeo): Seo | undefined => {
+  const out: Seo = { title: s?.title?.trim() || undefined, description: s?.description?.trim() || undefined, image: src(s?.image) || undefined };
+  return out.title || out.description || out.image ? out : undefined;
+};
 
 function toPage(p: CmsPage): ContentPage {
   return {
@@ -76,6 +84,7 @@ function toPage(p: CmsPage): ContentPage {
     needs: opt(cmsLines(p.needs)),
     cta: p.cta?.title ? { title: p.cta.title, body: p.cta.body ?? "" } : undefined,
     links: opt((p.links ?? []).filter((l) => l.href && l.label).map((l) => ({ label: l.label!, href: l.href!, external: l.external || undefined }))),
+    seo: toSeo(p.seo),
   };
 }
 
@@ -88,6 +97,7 @@ function toMachine(m: CmsMachine): Machine {
     images: (m.images ?? []).filter(hasFile).map(photo),
     sheet: sheet(m.sheet),
     related: (m.related ?? []).map(slugOf).filter((s): s is string => Boolean(s)),
+    seo: toSeo(m.seo),
   };
 }
 
@@ -100,6 +110,7 @@ function toCategory(c: CmsCategory): Category {
     image: c.image && src(c.image) ? shot(c.image) : undefined,
     gallery: opt((c.gallery ?? []).filter(hasFile).map(photo)),
     needs: opt(cmsLines(c.needs)),
+    seo: toSeo(c.seo),
   };
 }
 

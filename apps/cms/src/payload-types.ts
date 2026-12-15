@@ -291,6 +291,23 @@ export interface Page {
     body?: string | null;
   };
   /**
+   * Optional. What Google and AI assistants show for this page, and the preview when someone shares the link. Leave blank to use the title, summary and first photo.
+   */
+  seo?: {
+    /**
+     * About 50 to 60 characters. The company name is added at the end automatically.
+     */
+    title?: string | null;
+    /**
+     * About 140 to 160 characters: what the page offers and who it's for.
+     */
+    description?: string | null;
+    /**
+     * Shown when the link is shared (email, LinkedIn, texts). Wide photos work best, about 1200 x 630.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
    * Shown on the page in a dashed box ("Still to come from CSI") until the real content is in. Remove a line once it's done.
    */
   needs?:
@@ -430,6 +447,23 @@ export interface Machine {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional. What Google and AI assistants show for this page, and the preview when someone shares the link. Leave blank to use the title, summary and first photo.
+   */
+  seo?: {
+    /**
+     * About 50 to 60 characters. The company name is added at the end automatically.
+     */
+    title?: string | null;
+    /**
+     * About 140 to 160 characters: what the page offers and who it's for.
+     */
+    description?: string | null;
+    /**
+     * Shown when the link is shared (email, LinkedIn, texts). Wide photos work best, about 1200 x 630.
+     */
+    image?: (number | null) | Media;
+  };
   related?: (number | Machine)[] | null;
   updatedAt: string;
   createdAt: string;
@@ -499,6 +533,23 @@ export interface MachineType {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional. What Google and AI assistants show for this page, and the preview when someone shares the link. Leave blank to use the title, summary and first photo.
+   */
+  seo?: {
+    /**
+     * About 50 to 60 characters. The company name is added at the end automatically.
+     */
+    title?: string | null;
+    /**
+     * About 140 to 160 characters: what the page offers and who it's for.
+     */
+    description?: string | null;
+    /**
+     * Shown when the link is shared (email, LinkedIn, texts). Wide photos work best, about 1200 x 630.
+     */
+    image?: (number | null) | Media;
+  };
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -806,6 +857,13 @@ export interface PagesSelect<T extends boolean = true> {
         title?: T;
         body?: T;
       };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   needs?:
     | T
     | {
@@ -884,6 +942,13 @@ export interface MachinesSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   related?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -930,6 +995,13 @@ export interface MachineTypesSelect<T extends boolean = true> {
     | {
         text?: T;
         id?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
       };
   updatedAt?: T;
   createdAt?: T;
