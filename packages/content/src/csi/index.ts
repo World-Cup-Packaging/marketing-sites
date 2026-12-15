@@ -115,9 +115,16 @@ function toCategory(c: CmsCategory): Category {
 }
 
 // ---- Loaders (cached for one page render) ----
+/** Pages the site always needs. If the editor doesn't have one yet, the starting version from code is used
+ *  until someone clicks "Load starting content" in the editor (which copies it in so it can be edited). */
+const ALWAYS = ["privacy"];
+
 export const getPages = cache(async (): Promise<ContentPage[]> => {
   const docs = await cmsFind<CmsPage>("pages", "csi", 1);
-  return docs?.length ? docs.map(toPage) : fallback.pages;
+  if (!docs?.length) return fallback.pages;
+  const pages = docs.map(toPage);
+  const missing = fallback.pages.filter((p) => ALWAYS.includes(p.path) && !pages.some((x) => x.path === p.path));
+  return [...pages, ...missing];
 });
 
 export async function getPage(path: string) {
