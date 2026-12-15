@@ -31,7 +31,7 @@ export type ContentPage = {
   seo?: Seo;
 };
 
-// Draft privacy policy (shared wording in packages/data/src/privacy.ts), in CSI's own name.
+// Draft privacy policy and disclaimer (shared wording in packages/data/src/privacy.ts), in CSI's own name.
 const privacy = privacyPolicy({
   name: "Converting Systems",
   legalName: "Converting Systems Inc.",
@@ -40,6 +40,8 @@ const privacy = privacyPolicy({
   email: "sales@convertingsystems.com",
   address: { street: "1045 E. Remington Road", city: "Schaumburg", region: "IL", zip: "60173" },
   formAsks: "the machine or service you need and the make and model you run now",
+  alsoCovers: ["www.csi-parts.com"],
+  trademarks: ['"Gloucester" and "Gloucester Engineering" are trademarks of Gloucester Engineering Co., Inc. Other product names mentioned on this site belong to their owners.'],
 });
 
 const im = (file: string, alt: string, caption?: string): GalleryImage => ({ src: `/images/${file}.webp`, alt, caption });

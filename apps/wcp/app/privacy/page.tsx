@@ -3,7 +3,7 @@ import { PrivacyView } from "@sites/ui";
 import { site } from "@/site.config";
 
 export const metadata: Metadata = {
-  title: "Privacy policy",
+  title: "Privacy policy and disclaimer",
   description: `How ${site.name} handles the information you share through this website.`,
   alternates: { canonical: "/privacy" },
 };
