@@ -1,11 +1,24 @@
 "use client";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import type { FormField, QuoteState } from "./types";
 
 type Action = (prev: QuoteState, data: FormData) => Promise<QuoteState>;
 
 export function QuoteForm({ fields, action, submitLabel = "Request a call back", defaults = {} }: { fields: FormField[]; action: Action; submitLabel?: string; defaults?: Record<string, string> }) {
   const [state, formAction, pending] = useActionState(action, { status: "idle" } as QuoteState);
+  // When the form appeared (a spam check) and which page sent the visitor here (so sales knows what they were looking at).
+  const [started, setStarted] = useState("");
+  const [page, setPage] = useState("");
+  useEffect(() => {
+    setStarted(String(Date.now()));
+    const here = window.location.pathname;
+    let from = "";
+    try {
+      const r = document.referrer ? new URL(document.referrer) : null;
+      if (r && r.origin === window.location.origin && r.pathname !== window.location.pathname) from = r.pathname;
+    } catch {}
+    setPage(from ? `${from} → ${window.location.pathname}` : here);
+  }, []);
   if (state.status === "sent") {
     return (
       <div className="form-done" role="status">
@@ -30,6 +43,8 @@ export function QuoteForm({ fields, action, submitLabel = "Request a call back",
           )}
         </label>
       ))}
+      <input type="hidden" name="started" value={started} />
+      <input type="hidden" name="page" value={page} />
       {/* Hidden from people; bots that fill it in are ignored. */}
       <label className="hp" aria-hidden="true">Leave empty<input name="website" tabIndex={-1} autoComplete="off" /></label>
       {state.status === "error" ? <p className="form-error full" role="alert">{state.message}</p> : null}

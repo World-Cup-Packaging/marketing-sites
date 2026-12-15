@@ -6,9 +6,9 @@ import type { Payload } from "payload";
 import { seedCaseStudies, seedProducts, type Company } from "@sites/data";
 import { bannerSlides, categories, machines, pages } from "@sites/content/csi/static";
 
-const WEBSITES: { slug: Company; name: string; siteUrl: string }[] = [
+const WEBSITES: { slug: Company; name: string; siteUrl: string; quoteEmail?: string }[] = [
   { slug: "worldcup", name: "World Cup Packaging", siteUrl: "https://worldcuppack.com" },
-  { slug: "csi", name: "Converting Systems Inc.", siteUrl: "https://convertingsystems.com" },
+  { slug: "csi", name: "Converting Systems Inc.", siteUrl: "https://convertingsystems.com", quoteEmail: "sales@convertingsystems.com" },
   { slug: "wcp", name: "World Contract Packagers", siteUrl: "https://worldcontractpack.com" },
 ];
 

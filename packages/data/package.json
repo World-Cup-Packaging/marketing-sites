@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./quote-email": "./src/quote-email.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

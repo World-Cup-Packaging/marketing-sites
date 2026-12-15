@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    'quote-requests': QuoteRequest;
     pages: Page;
     machines: Machine;
     'machine-types': MachineType;
@@ -82,6 +83,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    'quote-requests': QuoteRequestsSelect<false> | QuoteRequestsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     machines: MachinesSelect<false> | MachinesSelect<true>;
     'machine-types': MachineTypesSelect<false> | MachineTypesSelect<true>;
@@ -128,6 +130,70 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Sent from the website's "Get a quote" form. Each one is also emailed to the address set under Settings > Websites.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quote-requests".
+ */
+export interface QuoteRequest {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  status: 'new' | 'contacted' | 'quoted' | 'won' | 'lost' | 'spam';
+  /**
+   * Only you see these.
+   */
+  notes?: string | null;
+  name: string;
+  companyName?: string | null;
+  contact: string;
+  need?: string | null;
+  answers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  message?: string | null;
+  page?: string | null;
+  emailedTo?: string | null;
+  /**
+   * Empty when the email went out fine.
+   */
+  emailProblem?: string | null;
+  spamReason?: string | null;
+  /**
+   * A scrambled code for the sender's connection, used to stop floods. Not their real address.
+   */
+  ipHash?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tenants".
+ */
+export interface Tenant {
+  id: number;
+  name: string;
+  /**
+   * Short code the website asks for, e.g. csi. Don't change it once the site is live.
+   */
+  slug: string;
+  /**
+   * e.g. https://convertingsystems.com
+   */
+  siteUrl?: string | null;
+  /**
+   * Where each "Get a quote" request is emailed. Separate several addresses with commas. Leave empty to only keep them in the editor's Inbox.
+   */
+  quoteEmail?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * The website's text pages. Click one to edit it, then press Publish.
@@ -239,24 +305,6 @@ export interface Page {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "tenants".
- */
-export interface Tenant {
-  id: number;
-  name: string;
-  /**
-   * Short code the website asks for, e.g. csi. Don't change it once the site is live.
-   */
-  slug: string;
-  /**
-   * e.g. https://convertingsystems.com
-   */
-  siteUrl?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
@@ -266,6 +314,8 @@ export interface Media {
    * What the photo shows, for search engines and screen readers (e.g. "CSI 1801 bag machine, front"). For a PDF, its title.
    */
   alt: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -587,6 +637,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'quote-requests';
+        value: number | QuoteRequest;
+      } | null)
+    | ({
         relationTo: 'pages';
         value: number | Page;
       } | null)
@@ -659,6 +713,28 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quote-requests_select".
+ */
+export interface QuoteRequestsSelect<T extends boolean = true> {
+  tenant?: T;
+  status?: T;
+  notes?: T;
+  name?: T;
+  companyName?: T;
+  contact?: T;
+  need?: T;
+  answers?: T;
+  message?: T;
+  page?: T;
+  emailedTo?: T;
+  emailProblem?: T;
+  spamReason?: T;
+  ipHash?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -917,6 +993,8 @@ export interface BannersSelect<T extends boolean = true> {
 export interface MediaSelect<T extends boolean = true> {
   tenant?: T;
   alt?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -937,6 +1015,7 @@ export interface TenantsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   siteUrl?: T;
+  quoteEmail?: T;
   updatedAt?: T;
   createdAt?: T;
 }
