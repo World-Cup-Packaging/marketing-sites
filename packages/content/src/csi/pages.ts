@@ -1,6 +1,7 @@
 // Text pages for the CSI site, laid out to match Carrie's "Landing Pages" list.
 // Written from CSI's spec sheets, convertingsystems.com and csi-parts.com.
 // `needs` lists what Carrie still has to supply; it shows as a dashed box until filled in.
+import { privacyPolicy } from "@sites/data";
 import type { GalleryImage } from "@sites/ui";
 
 export type Shot = { src: string; alt: string };
@@ -29,6 +30,17 @@ export type ContentPage = {
   links?: { label: string; href: string; external?: boolean }[];
   seo?: Seo;
 };
+
+// Draft privacy policy (shared wording in packages/data/src/privacy.ts), in CSI's own name.
+const privacy = privacyPolicy({
+  name: "Converting Systems",
+  legalName: "Converting Systems Inc.",
+  url: "https://www.convertingsystems.com",
+  phone: "847-519-0232",
+  email: "sales@convertingsystems.com",
+  address: { street: "1045 E. Remington Road", city: "Schaumburg", region: "IL", zip: "60173" },
+  formAsks: "the machine or service you need and the make and model you run now",
+});
 
 const im = (file: string, alt: string, caption?: string): GalleryImage => ({ src: `/images/${file}.webp`, alt, caption });
 const s = (file: string, alt: string): Shot => ({ src: `/images/${file}.webp`, alt });
@@ -365,6 +377,17 @@ export const pages: ContentPage[] = [
       { heading: "Visit us", body: ["1045 E. Remington Road, Schaumburg, IL 60173. Phone 847-519-0232, fax 847-519-0241."] },
     ],
     needs: ["Year CSI was founded and a few lines of history", "Team or shop photos (with permission)", "Anything you are proud of: machines in the field, countries, longest-serving customers"],
+  },
+
+  // ---------- Privacy (linked from the footer) ----------
+  {
+    path: "privacy",
+    title: privacy.title,
+    eyebrow: "Legal",
+    summary: `${privacy.summary} Last updated ${privacy.updated}.`,
+    blocks: privacy.sections.map((x) => ({ heading: x.heading, body: x.body, list: x.list })),
+    needs: privacy.toReview,
+    cta: { title: "Questions about your information?", body: "Call or email us and we will help." },
   },
 ];
 

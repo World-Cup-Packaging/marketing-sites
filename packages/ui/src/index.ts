@@ -12,5 +12,6 @@ export { handleQuote } from "./quote";
 export { orgJsonLd } from "./seo";
 export { quoteHref, readPrefill } from "./prefill";
 export type { QuotePrefill } from "./prefill";
+export { PrivacyView } from "./PrivacyView";
 export { Banner } from "./Banner";
 export type { BannerSlide } from "./Banner";

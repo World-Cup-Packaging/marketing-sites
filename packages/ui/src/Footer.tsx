@@ -27,7 +27,7 @@ export function Footer({ site }: { site: SiteConfig }) {
           </div>
         ) : null}
       </div>
-      <p className="legal">© {new Date().getFullYear()} {site.legalName.replace(/\.$/, "")}. Made in the USA.</p>
+      <p className="legal">© {new Date().getFullYear()} {site.legalName.replace(/\.$/, "")}. Made in the USA. <Link href="/privacy">Privacy policy</Link></p>
     </footer>
   );
 }
