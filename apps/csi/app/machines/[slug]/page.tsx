@@ -5,19 +5,21 @@ import { Footer, Gallery, Header, JsonLd, PageHero, quoteHref } from "@sites/ui"
 import { Needs } from "@/components/ContentView";
 import { machineQuote } from "@/lib/quote";
 import { site } from "@/site.config";
-import { alsoBuilt, categories, familySlug, getCategory, getMachine, machines, type Category, type Machine } from "@/lib/catalog";
+import { cmsFileUrl } from "@sites/data";
+import { alsoBuilt, familySlug, getCategories, getCategory, getMachine, getMachines, type Category, type Machine } from "@sites/content/csi";
 
-export const dynamicParams = false;
+export const revalidate = 60;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const [machines, categories] = await Promise.all([getMachines(), getCategories()]);
   return [...machines.map((m) => ({ slug: m.slug })), ...categories.map((c) => ({ slug: c.slug }))];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const slug = (await params).slug;
-  const c = getCategory(slug);
+  const c = await getCategory(slug);
   if (c) return { title: c.name, description: c.summary, alternates: { canonical: `/machines/${c.slug}` } };
-  const m = getMachine(slug);
+  const m = await getMachine(slug);
   if (!m) return {};
   const title = `${m.name}, ${m.model}`;
   return {
@@ -36,23 +38,23 @@ function SpecTable({ rows }: { rows: { label: string; value: string }[] }) {
   );
 }
 
-function SheetLink({ m }: { m: Machine }) {
+function SheetLink({ sheet }: { sheet: { href: string; title: string } }) {
   return (
-    <a className="doc-link" href={m.sheet.href} target="_blank" rel="noopener" download>
+    <a className="doc-link" href={sheet.href} target="_blank" rel="noopener" download>
       <span className="doc-icon" aria-hidden="true">PDF</span>
-      <span><b>Download the spec sheet</b><small>{m.sheet.title} (PDF)</small></span>
+      <span><b>Download the spec sheet</b><small>{sheet.title} (PDF)</small></span>
     </a>
   );
 }
 
 export default async function MachinePage({ params }: { params: Promise<{ slug: string }> }) {
   const slug = (await params).slug;
-  const cat = getCategory(slug);
+  const cat = await getCategory(slug);
   if (cat) return <CategoryView c={cat} />;
-  const m = getMachine(slug);
+  const m = await getMachine(slug);
   if (!m) notFound();
   const quote = machineQuote(m);
-  const related = m.related.map(getMachine).filter((r): r is Machine => Boolean(r));
+  const related = (await Promise.all(m.related.map(getMachine))).filter((r): r is Machine => Boolean(r));
   const lists = [
     { title: "Standard features", items: m.standard },
     { title: "Options", items: m.options },
@@ -66,7 +68,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
         <JsonLd data={{
           "@context": "https://schema.org", "@type": "Product",
           name: `${m.name} ${m.model}`, model: m.model, description: m.intro.join(" "),
-          category: m.type, image: m.images.map((i) => `${site.url}${i.src}`),
+          category: m.type, image: m.images.map((i) => (i.src.startsWith("/") ? `${site.url}${i.src}` : cmsFileUrl(i.src))),
           brand: { "@type": "Brand", name: site.name }, manufacturer: { "@type": "Organization", name: site.legalName },
           additionalProperty: [...m.specs, ...m.footprint].map((s) => ({ "@type": "PropertyValue", name: s.label, value: s.value })),
         }} />
@@ -89,7 +91,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
                   <Link href={quoteHref(quote)} className="btn btn-primary">Get a quote</Link>
                   <a href={site.phoneHref} className="btn btn-outline">Call {site.phone}</a>
                 </div>
-                <SheetLink m={m} />
+                {m.sheet ? <SheetLink sheet={m.sheet} /> : null}
                 <p className="muted" style={{ fontSize: 14, marginTop: 16 }}>Every machine is quoted to order for your film, roll size and line, so we don&apos;t post prices.</p>
               </div>
             </div>
@@ -184,8 +186,8 @@ function MachineCard({ m }: { m: Machine }) {
 }
 
 /** A machine type page, e.g. Dual Turret Winders, listing its models. */
-function CategoryView({ c }: { c: Category }) {
-  const models = c.models.map(getMachine).filter((m): m is Machine => Boolean(m));
+async function CategoryView({ c }: { c: Category }) {
+  const models = (await Promise.all(c.models.map(getMachine))).filter((m): m is Machine => Boolean(m));
   const also = alsoBuilt.filter((a) => c.also?.includes(a.name));
   const machineType = models[0]?.type ?? (c.slug === "cantilevered-torque-winders" ? "Cantilevered torque winder" : c.slug === "unwinders" ? "Unwinder" : undefined);
   const quote = { need: "A new machine", ...(machineType ? { machine: machineType } : {}), message: `I'd like to ask about ${c.name.toLowerCase()}.` };
@@ -195,8 +197,8 @@ function CategoryView({ c }: { c: Category }) {
       <main id="main">
         <PageHero crumb={`New machines / ${c.eyebrow === "New machines" ? c.name : `${c.eyebrow} / ${c.name}`}`} title={c.name} body={c.summary} />
         <section className="section" style={{ paddingBottom: 40 }}>
-          <div className={`wrap${c.image ? " product-top" : ""}`}>
-            {c.image ? <Gallery images={c.gallery ?? [c.image]} label={`${c.name} photos`} /> : null}
+          <div className={`wrap${c.image || c.gallery?.length ? " product-top" : ""}`}>
+            {c.gallery?.length || c.image ? <Gallery images={c.gallery?.length ? c.gallery : [c.image!]} label={`${c.name} photos`} /> : null}
             <div style={{ maxWidth: "44em" }}>
               {c.intro.map((p) => (<p key={p.slice(0, 30)} style={{ fontSize: 18, marginBottom: 16 }}>{p}</p>))}
               <div className="btn-row" style={{ marginTop: 12 }}>

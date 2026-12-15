@@ -1,6 +1,7 @@
 // CSI machine catalog, written from CSI's own spec sheets (the PDFs in public/spec-sheets).
 // No prices: every machine is quoted to order.
-// Later this can move into Supabase so CSI can edit it without a developer.
+// This is the starting content. Once the editor (apps/cms) is set up, CSI edits it there
+// and the site reads the editor; this file is then only the backup if the editor is down.
 import type { GalleryImage } from "@sites/ui";
 
 export type Spec = { label: string; value: string };
@@ -9,7 +10,8 @@ export type Machine = {
   slug: string;
   name: string;
   model: string;
-  family: "Winders" | "Bag machines" | "Separators";
+  /** Group on the machines page, e.g. "Winders". */
+  family: string;
   type: string;
   summary: string;
   intro: string[];
@@ -22,7 +24,7 @@ export type Machine = {
   footprint: Spec[];
   footprintNote?: string;
   images: GalleryImage[];
-  sheet: { href: string; title: string };
+  sheet?: { href: string; title: string };
   related: string[];
 };
 
@@ -435,7 +437,7 @@ export function getMachine(slug: string) {
 
 /** Every spec sheet, for the downloads list. */
 export const allSheets = [
-  ...machines.map((m) => ({ ...m.sheet, group: "Machines" })),
+  ...machines.flatMap((m) => (m.sheet ? [{ ...m.sheet, group: "Machines" }] : [])),
   { href: "/spec-sheets/csi-winders-all-models.pdf", title: "All CSI winders (overview)", group: "Machines" },
   { href: "/spec-sheets/csi-winder-rebuilding-services.pdf", title: "Winder rebuilding services", group: "Rebuilds" },
   { href: "/spec-sheets/csi-gec-1008d-rebuild.pdf", title: "GEC 1008D winder rebuild", group: "Rebuilds" },
@@ -453,6 +455,7 @@ export type Category = {
   also?: string[];
   subcategories?: { title: string; body: string; href: string; image: string }[];
   image?: GalleryImage;
+  /** More photos for the type page; the first is the big one. Falls back to `image`. */
   gallery?: GalleryImage[];
   needs?: string[];
 };

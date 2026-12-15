@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BeforeAfter, Footer, Gallery, Header, PageHero, quoteHref } from "@sites/ui";
 import { site } from "@/site.config";
-import type { ContentPage } from "@/lib/pages";
+import type { ContentPage } from "@sites/content/csi";
 import { pageQuote } from "@/lib/quote";
 
 export function Needs({ items }: { items: string[] }) {
@@ -22,7 +22,7 @@ export function Pdf({ href, title }: { href: string; title: string }) {
   );
 }
 
-/** Renders any text page from lib/pages.ts. */
+/** Renders any text page (from the editor, or packages/content/src/csi/pages.ts). */
 export function ContentView({ page, crumbs }: { page: ContentPage; crumbs: { label: string; href?: string }[] }) {
   const quote = pageQuote(page.path, page.title);
   const top = "/" + page.path.split("/")[0];

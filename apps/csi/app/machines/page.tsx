@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer, Header, PageHero } from "@sites/ui";
 import { site } from "@/site.config";
-import { allSheets, alsoBuilt, families, familySlug, machines } from "@/lib/catalog";
+import { alsoBuilt, familySlug, getAllSheets, getFamilies, getMachines } from "@sites/content/csi";
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "New machines",
@@ -17,7 +19,8 @@ const options = [
   ["1-year warranty", "Or the manufacturer's warranty on purchased components."],
 ];
 
-export default function Machines() {
+export default async function Machines() {
+  const [machines, families, allSheets] = await Promise.all([getMachines(), getFamilies(), getAllSheets()]);
   return (
     <>
       <Header site={site} current="/machines" />

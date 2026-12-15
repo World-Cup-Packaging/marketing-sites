@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { categories, machines } from "@/lib/catalog";
-import { pages } from "@/lib/pages";
+import { getCategories, getMachines, getPages } from "@sites/content/csi";
 import { site } from "@/site.config";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [machines, categories, pages] = await Promise.all([getMachines(), getCategories(), getPages()]);
   return [
     { url: site.url, priority: 1 },
     { url: `${site.url}/machines`, priority: 0.9 },

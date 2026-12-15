@@ -8,3 +8,6 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .turbo
+
+# Files uploaded to the editor while running it on your own computer
+apps/cms/media

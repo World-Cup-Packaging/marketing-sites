@@ -3,6 +3,7 @@
   "private": true,
   "packageManager": "pnpm@10.28.0",
   "scripts": {
+    "dev:cms": "pnpm --filter cms dev",
     "dev:worldcup": "pnpm --filter worldcup dev",
     "dev:csi": "pnpm --filter csi dev",
     "dev:wcp": "pnpm --filter wcp dev",

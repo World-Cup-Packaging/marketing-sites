@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { getCaseStudies } from "@sites/data";
 import { Banner, BeforeAfter, FactsBar, Footer, Header, Photo, QuoteSection, quoteHref } from "@sites/ui";
-import { bannerSlides } from "@/lib/banner";
+import { getBannerSlides } from "@sites/content/csi";
 import { site } from "@/site.config";
 import { submitQuote } from "./actions";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 const industries = [["Blown film", "/industries/blown-film"], ["Paper", "/industries/paper"], ["Non-woven", "/industries/non-woven"]];
 
 export default async function Home() {
-  const cases = await getCaseStudies("csi");
+  const [cases, bannerSlides] = await Promise.all([getCaseStudies("csi"), getBannerSlides()]);
   return (
     <>
       <Header site={site} />
