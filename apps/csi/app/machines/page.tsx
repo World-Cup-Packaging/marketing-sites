@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Footer, Header, PageHero } from "@sites/ui";
+import { Footer, Header, JsonLd, PageHero } from "@sites/ui";
 import { site } from "@/site.config";
+import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import { alsoBuilt, familySlug, getAllSheets, getFamilies, getMachines } from "@sites/content/csi";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "New machines",
+export const metadata: Metadata = pageMeta({
+  title: "New winders, bag machines and separators",
   description: "Dual and single turret winders, budget and coreless winders, bag machines and bag separators from Converting Systems Inc., with full specs and spec sheets.",
-  alternates: { canonical: "/machines" },
-};
+  path: "/machines",
+});
 
 const options = [
   ["Built to your film", "Blown and cast film, for packaging, converting and printing lines."],
@@ -25,6 +26,7 @@ export default async function Machines() {
     <>
       <Header site={site} current="/machines" />
       <main id="main">
+        <JsonLd data={breadcrumbJsonLd([{ name: "New machines", path: "/machines" }])} />
         <PageHero crumb="New machines" title="Plastics machinery, built to your line."
           body="Winders, bag machines and separators, each built to order for the customer's film, roll size and floor. Pick a machine to see photos, full specs and its spec sheet." />
         <section className="section" style={{ paddingTop: 48 }}>

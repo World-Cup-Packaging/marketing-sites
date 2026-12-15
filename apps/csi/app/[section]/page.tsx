@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContentView } from "@/components/ContentView";
+import { contentMeta } from "@/lib/seo";
 import { getPage, getPages } from "@sites/content/csi";
 
 export const revalidate = 60;
@@ -8,7 +9,7 @@ export const generateStaticParams = async () => (await getPages()).filter((p) =>
 
 export async function generateMetadata({ params }: { params: Promise<{ section: string }> }): Promise<Metadata> {
   const p = await getPage((await params).section);
-  return p ? { title: p.title, description: p.summary, alternates: { canonical: `/${p.path}` } } : {};
+  return p ? contentMeta(p) : {};
 }
 
 export default async function SectionPage({ params }: { params: Promise<{ section: string }> }) {

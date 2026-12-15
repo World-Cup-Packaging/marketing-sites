@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getCaseStudies } from "@sites/data";
 import { Banner, BeforeAfter, FactsBar, Footer, Header, Photo, QuoteSection, quoteHref } from "@sites/ui";
@@ -6,6 +7,11 @@ import { site } from "@/site.config";
 import { submitQuote } from "./actions";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" },
+};
 
 const industries = [["Blown film", "/industries/blown-film"], ["Paper", "/industries/paper"], ["Non-woven", "/industries/non-woven"]];
 

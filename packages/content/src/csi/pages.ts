@@ -13,6 +13,9 @@ export type Block = {
   tint?: boolean;
 };
 
+/** Optional "Search & sharing" overrides set in the editor. Blank = use the page's own title, summary and photo. */
+export type Seo = { title?: string; description?: string; image?: string };
+
 export type ContentPage = {
   path: string;
   title: string;
@@ -24,6 +27,7 @@ export type ContentPage = {
   needs?: string[];
   cta?: { title: string; body: string };
   links?: { label: string; href: string; external?: boolean }[];
+  seo?: Seo;
 };
 
 const im = (file: string, alt: string, caption?: string): GalleryImage => ({ src: `/images/${file}.webp`, alt, caption });

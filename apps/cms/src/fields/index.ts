@@ -85,3 +85,34 @@ export const slug = (description = "The end of the web address, e.g. dual-turret
   admin: { position: "sidebar", description },
   validate: (v: unknown) => (typeof v === "string" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v)) || "Use lowercase letters, numbers and dashes only.",
 });
+
+/**
+ * "Search & sharing": optional overrides for what Google, AI assistants and link previews show.
+ * Left blank, the site uses the page's own title, summary and first photo.
+ */
+export const seo: Field = {
+  name: "seo",
+  label: "Search & sharing",
+  type: "group",
+  admin: {
+    description:
+      "Optional. What Google and AI assistants show for this page, and the preview when someone shares the link. Leave blank to use the title, summary and first photo.",
+  },
+  fields: [
+    {
+      name: "title",
+      label: "Title in Google",
+      type: "text",
+      maxLength: 70,
+      admin: { description: "About 50 to 60 characters. The company name is added at the end automatically." },
+    },
+    {
+      name: "description",
+      label: "Description in Google",
+      type: "textarea",
+      maxLength: 200,
+      admin: { description: "About 140 to 160 characters: what the page offers and who it's for." },
+    },
+    media("image", "Share image", false, "Shown when the link is shared (email, LinkedIn, texts). Wide photos work best, about 1200 x 630."),
+  ],
+};

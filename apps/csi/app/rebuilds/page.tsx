@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BeforeAfter, Footer, Gallery, Header, PageHero, quoteHref } from "@sites/ui";
+import { BeforeAfter, Footer, Gallery, Header, JsonLd, PageHero, quoteHref } from "@sites/ui";
 import { site } from "@/site.config";
+import { breadcrumbJsonLd, pageMeta, serviceJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Rebuilds and upgrades",
-  description: "Rebuilds of winders, bag machines and other plastics converting equipment: new wear parts, updated controls and safety, back to work for a fraction of the cost of new.",
-  alternates: { canonical: "/rebuilds" },
-};
+const rebuildsDescription = "Rebuilds of winders, bag machines and other plastics converting equipment: new wear parts, updated controls and safety, back to work for a fraction of the cost of new.";
+
+export const metadata: Metadata = pageMeta({
+  title: "Machine rebuilds and upgrades",
+  description: rebuildsDescription,
+  path: "/rebuilds",
+  image: { src: "/images/rebuild-gec124-after.webp", alt: "GEC dual turret winder after a CSI rebuild" },
+});
 
 const steps = [
   ["Inspect", "We look at your machine, in your plant or ours, and tell you what it needs."],
@@ -98,6 +102,8 @@ export default function Rebuilds() {
     <>
       <Header site={site} current="/rebuilds" quote={rebuildQuote} />
       <main id="main">
+        <JsonLd data={breadcrumbJsonLd([{ name: "Rebuilds", path: "/rebuilds" }])} />
+        <JsonLd data={serviceJsonLd({ name: "Machine rebuilds and upgrades", description: rebuildsDescription, path: "/rebuilds", image: "/images/rebuild-gec124-after.webp" })} />
         <PageHero crumb="Rebuilds" title="Same machine. Years more life." body="Rebuilding a proven machine often costs far less than buying new. We rebuild CSI equipment and other makes." />
         <section className="section">
           <div className="wrap grid cols-4">
