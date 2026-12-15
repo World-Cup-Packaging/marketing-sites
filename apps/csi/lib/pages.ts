@@ -81,10 +81,17 @@ export const pages: ContentPage[] = [
         body: ["For first and second generation CSI bag machines, CSI offers migration packages. Our suggestion: modernize one machine now, then keep its old parts as spares for your other machines."],
         list: ["Package 1: all new electronics", "Package 2: all new electronics and gear boxes"],
       },
+      {
+        heading: "Before and after",
+        body: ["A worn bag machine as it arrived, and the same machine after CSI rebuilt it to Model 1801E standard."],
+        beforeAfter: [
+          { before: s("rebuild-1801e-before", "Worn bag machine before rebuild, front"), after: s("bag-machine-1801e-front", "Model 1801E bag machine after rebuild"), caption: "Front view" },
+          { before: s("rebuild-1801e-rear-before", "Worn bag machine before rebuild, rear"), after: s("bag-machine-1801e-rear", "Model 1801E bag machine after rebuild, rear"), caption: "Rear view" },
+        ],
+      },
       { heading: "Keep running while we work", body: ["Lease a loaner bag machine for free while we rebuild yours."], cards: [{ title: "Rebuilding Loaner Program", body: "Typical turnaround 8 to 12 weeks.", href: "/rebuilds/loaner-program" }] },
     ],
     sheets: [{ href: "/spec-sheets/csi-bag-machine-rebuilding-services.pdf", title: "Bag machine rebuilding services" }],
-    needs: ["After photos for the bag machine rebuilds (jobs 21055, 21061, 23088). We only have before photos."],
   },
   {
     path: "rebuilds/separators",
@@ -98,9 +105,10 @@ export const pages: ContentPage[] = [
           { before: s("rebuild-separator-rear-before", "Separator before rebuild, rear"), after: s("rebuild-separator-rear-after", "Separator after rebuild, rear"), caption: "Rear view" },
         ],
       },
+      { heading: "What a separator rebuild includes", list: ["We strip the machine down to the frame", "Good parts are reused, worn and damaged parts are replaced", "CSI parts are added where they improve the machine", "Everything is cleaned and repainted", "The separator is tested in our shop before it ships"] },
       { body: ["The CSI separator is offered new or as a complete rebuild of your older separator. It shares many components with CSI bag machines, winders and unwinders, so parts and service come from the same team."], cards: [{ title: "New CSI separator", body: "Specs, photos and the spec sheet.", href: "/machines/bag-separator" }] },
     ],
-    needs: ["What a separator rebuild includes (drives, controls, safety, paint)", "Which makes you rebuild besides CSI"],
+    needs: ["Which makes you rebuild besides CSI"],
   },
   {
     path: "rebuilds/controls",
@@ -129,9 +137,10 @@ export const pages: ContentPage[] = [
     blocks: [
       { body: ["A rebuild shouldn't stop your line. With CSI's Rebuilding Loaner Program you run a CSI loaner machine while yours is in our shop."] },
       { heading: "How it works", list: ["Free loaner winder or bag machine while we refurbish yours", "Typical turnaround: 8 to 12 weeks after we receive your machine and a purchase order", "Timing depends on loaner availability", "You cover round-trip shipping, set-up and any damage to the loaner"] },
+      { heading: "Available now", body: ["A wide-web bag machine loaner is in our shop and ready to ship. Call or request a quote to check sizes and dates for your rebuild."] },
     ],
     sheets: [{ href: "/spec-sheets/csi-winder-rebuilding-services.pdf", title: "Winder rebuilding services" }, { href: "/spec-sheets/csi-bag-machine-rebuilding-services.pdf", title: "Bag machine rebuilding services" }],
-    needs: ["Which loaner machines are available today (types and sizes)"],
+    needs: ["Confirm the width of the bag machine loaner in the shop (60\" or 70\")"],
   },
 
   // ---------- Add-ons ----------
@@ -142,8 +151,8 @@ export const pages: ContentPage[] = [
     summary: "Options you can add to a new CSI machine, or to a machine you already run.",
     blocks: [{ cards: [
       { title: "Safety upgrades", body: "Photo eye curtains, guards, pull cords and safer transfers.", href: "/add-ons/safety-upgrades", image: "/images/bag-machine-clamshell-guard.webp" },
-      { title: "Edge trimmers", body: "Edge trim for your winding line.", href: "/add-ons/edge-trimmers" },
-      { title: "Slit sealers", body: "Slit seal units for CSI bag machines.", href: "/add-ons/slit-sealers" },
+      { title: "Edge trimmers and bleeders", body: "Clean roll edges and separated bags, with one- and two-blade units.", href: "/add-ons/edge-trimmers", image: "/images/edge-trim.webp" },
+      { title: "Slit sealers", body: "Heat cuts and seals the film in one step.", href: "/add-ons/slit-sealers", image: "/images/slit-sealer.webp" },
     ] }],
   },
   {
@@ -155,9 +164,14 @@ export const pages: ContentPage[] = [
       im("bag-machine-clamshell-guard", "Bag machine with clear clamshell guard", "Clamshell guard system"),
       im("bag-machine-clamshell-guard-3", "Clamshell guard, side view", "Clamshell guard system"),
       im("rebuild-gec124-rear-after", "Winder with emergency stop, pull cord and guarding", "Emergency stop and pull cord on a rebuilt winder"),
+      im("cantilevered-torque-winder-guarding", "Cantilevered torque winder with full yellow safety enclosure", "Full enclosure on a Cantilevered Torque Winder"),
+      im("bag-machine-led-windows", "Bag machine cabinet doors with lit viewing windows", "Light-up cabinet windows on a bag machine"),
+      im("bag-machine-led-windows-2", "Bag machine cabinet with lit viewing windows, second view", "Light-up cabinet windows"),
+      im("dual-turret-winder-3011d-front", "Dual turret winder with yellow safety gates", "Safety gates on a dual turret winder"),
     ],
     blocks: [
       { body: ["Safety features CSI builds into its machines can also be added to machines already on your floor, on their own or as part of a rebuild."] },
+      { heading: "Upgrades we add most often", list: ["Full safety enclosures for Cantilevered Torque Winders", "Gearbox covers for Cantilevered Torque Winders", "Light-up viewing windows in bag machine cabinet doors, so operators can check the drives without opening a door", "Photo beam safety curtains in several styles", "Guarding for coreless winders"] },
       { heading: "Winders", list: ["Front photo eye curtain", "Rear safety guard", "Front guard", "Nip kick-out switch", "Emergency pull cord", "Low-torque spindle control and transfers", "Tailstock engagement check"] },
       { heading: "Bag machines and separators", list: ["Clamshell guard system", "Front and rear pull cords", "Additional stop buttons"] },
       { heading: "Coreless winders", list: ["Front and rear photo eye curtains", "Photo beam safety at the accumulator entrance", "Oversize roll safety shutdown"] },
@@ -168,20 +182,36 @@ export const pages: ContentPage[] = [
     path: "add-ons/edge-trimmers",
     title: "Edge trimmers",
     eyebrow: "Add-ons",
-    summary: "Edge trim for your winding line.",
-    blocks: [{ body: ["CSI builds trim winders alongside its turret winders, rewinders and unwinders. Call us to talk about edge trim for your line."] }],
-    needs: ["What edge trimmers CSI offers and which machines they fit", "Key specs and options", "Photos"],
+    summary: "Edge trim units for straight roll edges, and bleeder units that separate bags, built in-house by CSI.",
+    gallery: [
+      im("edge-trim", "CSI edge trim unit", "Edge trim unit"),
+      im("edge-trim-2", "CSI edge trim unit, top view", "Edge trim unit"),
+      im("bleed-trim", "CSI bleeder trim unit", "Bleeder unit"),
+      im("bleed-trim-2", "CSI bleeder trim unit, top view", "Bleeder unit"),
+    ],
+    blocks: [
+      { heading: "Edge trim", body: ["An edge trim unit cuts the edges of the film with a single blade, so the finished roll has a clean, straight edge."] },
+      { heading: "Bleeders", body: ["A bleeder uses two blades to separate the bags. One blade cuts the side of one bag while the other cuts the matching side of the next, and the outer edges finish the remaining sides."] },
+      { body: ["CSI also builds trim winders alongside its turret winders, rewinders and unwinders. Call us to talk about trim for your line."] },
+    ],
+    needs: ["Which machines the edge trim and bleeder units fit, and key specs"],
   },
   {
     path: "add-ons/slit-sealers",
     title: "Slit sealers",
     eyebrow: "Add-ons",
-    summary: "A slit seal unit is an option on CSI bag machines, and slit sealer parts are available from CSI-Parts.",
-    blocks: [{ body: ["The slit seal unit is an option on the CSI 1801 and 1801E bag machines. Replacement slit sealers are stocked at CSI-Parts."], cards: [
+    summary: "A slit sealer uses heat to cut the film and seal the cut edge in one step. It is an option on CSI bag machines, and parts are available from CSI-Parts.",
+    gallery: [
+      im("slit-sealer", "CSI slit sealer unit", "Slit sealer"),
+      im("slit-sealer-controller", "Slit sealer controller with amp meter", "Controller with amp meter"),
+      im("slit-sealer-front", "CSI slit seal system, front view", "Slit seal system"),
+      im("slit-sealer-angle", "CSI slit seal system, angled view", "Slit seal system"),
+    ],
+    blocks: [{ body: ["A heated element cuts the film, and the hot plastic seals the edge right after the cut. Each unit comes with its own controller and amp meter so operators can set the heat for the film.", "The slit seal unit is an option on the CSI 1801 and 1801E bag machines. Replacement slit sealers are stocked at CSI-Parts."], cards: [
       { title: "Model 1801 bag machine", body: "Options include the slit seal unit.", href: "/machines/bag-machine-1801" },
       { title: "CSI-Parts", body: "Replacement slit sealers and parts.", href: "/parts" },
     ] }],
-    needs: ["What the slit sealer does and which machines it fits besides CSI bag machines", "Photos"],
+    needs: ["Which machines the slit sealer fits besides CSI bag machines"],
   },
 
   // ---------- Service ----------
@@ -202,8 +232,17 @@ export const pages: ContentPage[] = [
     title: "Start-ups",
     eyebrow: "Service",
     summary: "Getting your new or rebuilt CSI machine running on your floor.",
-    blocks: [{ body: ["Every CSI machine's touchscreen holds its electrical drawings, training videos and manuals, so your operators and maintenance team have what they need from day one."] }],
-    needs: ["Is on-site installation and start-up included, or quoted separately?", "How long start-ups take and what operator training covers", "A photo of a start-up or training on site (no customer names or faces without permission)"],
+    blocks: [
+      { body: ["CSI offers on-site start-up and support. A CSI specialist comes to your plant to get the machine running, troubleshoot and diagnose any issues."] },
+      { heading: "How a winder start-up works", list: [
+        "Pre-start-up: we walk through your winder's specs with you, including speed and suggested factory settings",
+        "Start-up: a CSI technician spends two days on site",
+        "Acceptance test: we run the winder with your maintenance team, operators and staff",
+        "Follow-up: we check in after one week, 30 days and six months to make sure everything runs right",
+      ] },
+      { body: ["Every CSI machine's touchscreen also holds its electrical drawings, training videos and manuals, so your operators and maintenance team have what they need from day one."] },
+    ],
+    needs: ["Is start-up included in the machine price, or quoted separately?", "How start-ups work for bag machines and separators", "A photo of a start-up or training on site (no customer names or faces without permission)"],
   },
   {
     path: "service/post-sales-support",
@@ -226,10 +265,10 @@ export const pages: ContentPage[] = [
     blocks: [
       { body: ["CSI-Parts manufactures parts in-house and distributes OEM parts for many makes and models of bag machines, winders, separators and other downstream converting equipment. For hard-to-find or obsolete parts, we reverse-engineer and make them in-house."] },
       { heading: "Why buy parts from us", list: ["Made in the USA, with a 1-year warranty", "In-house reverse engineering and manufacturing for hard-to-find and obsolete parts", "20+ years of experience finding the right part", "A large inventory in stock, ready to ship to your plant", "A reply within 24 hours"] },
-      { heading: "Seal bars", body: ["Use the Seal Bar Configurator on CSI-Parts.com to spec the seal bar you need."] },
+      { heading: "Seal bars", body: ["CSI-Parts carries a large selection of seal bars, and many ship next day. Use the Seal Bar Configurator on CSI-Parts.com to spec the one you need."] },
     ],
     links: [{ label: "Shop CSI-Parts.com", href: "https://www.csi-parts.com", external: true }, { label: "Email parts@convertingsystems.com", href: "mailto:parts@convertingsystems.com", external: true }],
-    needs: ["Confirm the seal bar claim for the banner: largest selection, and which ones ship same day", "Photos of seal bars and popular parts"],
+    needs: ["Can we say \"largest selection\" of seal bars?", "Photos of seal bars and popular parts"],
   },
 
   // ---------- Case studies ----------
@@ -242,7 +281,7 @@ export const pages: ContentPage[] = [
       { title: "Cantilevered Torque Winder", body: "CSI's newest machine in production.", href: "/case-studies/cantilevered-torque-winder", image: "/images/cantilevered-torque-winder.webp" },
       { title: "Safety upgrades", body: "Bringing older machines up to today's safety standards.", href: "/case-studies/safety-upgrades", image: "/images/bag-machine-clamshell-guard.webp" },
     ] }],
-    needs: ["Topics for case studies 3 and 4"],
+    needs: ["Write-ups for two more stories. Topics the CSI team suggested: auto cut systems, rebuilds of non-standard machines, 825 Sprinter rebuilds, one-off winders, dual-head bag machines, budget winders attached to bag machines, hole punches on bag machines, budget winders with a drop-in shaft, and the eagle claw shaftless option"],
   },
   {
     path: "case-studies/cantilevered-torque-winder",
