@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import Link from "next/link";
-import { Footer, Header, JsonLd, PageHero } from "@sites/ui";
+import { JsonLd, PageHero } from "@sites/ui";
 import { site } from "@/site.config";
 import { breadcrumbJsonLd, pageMeta } from "@/lib/seo";
 import { alsoBuilt, familySlug, getAllSheets, getFamilies, getMachines } from "@sites/content/csi";
@@ -24,7 +25,7 @@ export default async function Machines() {
   const [machines, families, allSheets] = await Promise.all([getMachines(), getFamilies(), getAllSheets()]);
   return (
     <>
-      <Header site={site} current="/machines" />
+      <SiteHeader current="/machines" />
       <main id="main">
         <JsonLd data={breadcrumbJsonLd([{ name: "New machines", path: "/machines" }])} />
         <PageHero crumb="New machines" title="Plastics machinery, built to your line."
@@ -105,7 +106,7 @@ export default async function Machines() {
           </div>
         </section>
       </main>
-      <Footer site={site} />
+      <SiteFooter />
     </>
   );
 }

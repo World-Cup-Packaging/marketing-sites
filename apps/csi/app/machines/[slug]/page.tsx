@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Footer, Gallery, Header, JsonLd, PageHero, quoteHref } from "@sites/ui";
+import { Gallery, JsonLd, PageHero, quoteHref } from "@sites/ui";
 import { Needs } from "@/components/ContentView";
 import { machineQuote } from "@/lib/quote";
 import { site } from "@/site.config";
@@ -63,7 +64,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <Header site={site} current="/machines" quote={quote} />
+      <SiteHeader current="/machines" quote={quote} />
       <main id="main">
         <JsonLd data={{
           "@context": "https://schema.org", "@type": "Product",
@@ -170,7 +171,7 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
           </div>
         </section>
       </main>
-      <Footer site={site} />
+      <SiteFooter />
     </>
   );
 }
@@ -198,7 +199,7 @@ async function CategoryView({ c }: { c: Category }) {
   const quote = { need: "A new machine", ...(machineType ? { machine: machineType } : {}), message: `I'd like to ask about ${c.name.toLowerCase()}.` };
   return (
     <>
-      <Header site={site} current="/machines" quote={quote} />
+      <SiteHeader current="/machines" quote={quote} />
       <main id="main">
         <JsonLd data={breadcrumbJsonLd([{ name: "New machines", path: "/machines" }, { name: c.name, path: `/machines/${c.slug}` }])} />
         <PageHero crumb={`New machines / ${c.eyebrow === "New machines" ? c.name : `${c.eyebrow} / ${c.name}`}`} title={c.name} body={c.summary} />
@@ -241,7 +242,7 @@ async function CategoryView({ c }: { c: Category }) {
         ) : null}
         {c.needs?.length ? <section className="section" style={{ paddingTop: 0 }}><div className="wrap"><Needs items={c.needs} /></div></section> : null}
       </main>
-      <Footer site={site} />
+      <SiteFooter />
     </>
   );
 }

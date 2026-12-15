@@ -4,7 +4,8 @@ import fs from "fs/promises";
 import path from "path";
 import type { Payload } from "payload";
 import { seedCaseStudies, seedProducts, type Company } from "@sites/data";
-import { bannerSlides, categories, machines, pages } from "@sites/content/csi/static";
+import { bannerSlides, categories, home, machines, menu, pages, rebuilds } from "@sites/content/csi/static";
+type NavItem = (typeof menu)[number];
 
 const WEBSITES: { slug: Company; name: string; siteUrl: string; quoteEmail?: string }[] = [
   { slug: "worldcup", name: "World Cup Packaging", siteUrl: "https://worldcuppack.com" },
@@ -36,7 +37,7 @@ export async function loadStarterContent(payload: Payload, csiSiteUrl?: string):
     if (!found.docs[0]) log.push(`Added website: ${w.name}`);
   }
 
-  const count = async (collection: "banners", t: Company) =>
+  const count = async (collection: "banners" | "home-page" | "rebuilds-page" | "menus", t: Company) =>
     (await payload.count({ collection, where: { tenant: { equals: tenantIds[t] } } })).totalDocs;
   /** True when this website already has a document with this web address, so it isn't added twice. */
   const has = async (collection: "machines" | "machine-types" | "pages" | "case-studies", t: Company, field: "slug" | "path", value: string) =>
@@ -197,6 +198,79 @@ export async function loadStarterContent(payload: Payload, csiSiteUrl?: string):
       },
     });
     log.push(`CSI: added the homepage banner (${bannerSlides.length} slides)`);
+  }
+
+  // ---- CSI homepage sections (under the banner) ----
+  if ((await count("home-page", "csi")) === 0) {
+    const pic = async (x?: { src: string; alt: string }) => (x ? await fileId(x.src, x.alt) : undefined);
+    await payload.create({
+      collection: "home-page",
+      draft: false,
+      data: {
+        tenant: csi, _status: "published",
+        facts: home.facts,
+        intro: {
+          eyebrow: home.intro.eyebrow, heading: home.intro.heading, body: home.intro.body,
+          cards: await Promise.all(home.intro.cards.map(async (c) => ({
+            title: c.title, body: c.body, href: c.href, linkLabel: c.linkLabel, image: await pic(c.image), contain: c.contain ?? false,
+          }))),
+        },
+        rebuild: {
+          eyebrow: home.rebuild.eyebrow, heading: home.rebuild.heading, body: home.rebuild.body,
+          button: home.rebuild.button ?? {}, before: await pic(home.rebuild.before), after: await pic(home.rebuild.after), caption: home.rebuild.caption,
+        },
+        cases: home.cases,
+        service: { ...home.service, image: await pic(home.service.image) },
+        quote: home.quote,
+      },
+    });
+    log.push("CSI: added the homepage sections");
+  }
+
+  // ---- CSI rebuilds overview page ----
+  if ((await count("rebuilds-page", "csi")) === 0) {
+    const pdf = async (x?: { href: string; title: string }) => (x ? { file: await fileId(x.href, x.title), title: x.title } : {});
+    const f = rebuilds.featured;
+    await payload.create({
+      collection: "rebuilds-page",
+      draft: false,
+      data: {
+        tenant: csi, _status: "published",
+        title: rebuilds.title, summary: rebuilds.summary, steps: rebuilds.steps,
+        cardsHeading: rebuilds.cardsHeading, subpages: rebuilds.subpages,
+        beforeAfter: {
+          eyebrow: rebuilds.beforeAfter.eyebrow, heading: rebuilds.beforeAfter.heading, body: rebuilds.beforeAfter.body,
+          sets: await Promise.all(rebuilds.beforeAfter.sets.map(async (set) => ({
+            title: set.title,
+            views: (await Promise.all(set.views.map(async (v) => ({ label: v.label, before: await fileId(v.before.src, v.before.alt), after: await fileId(v.after.src, v.after.alt) }))))
+              .filter((v): v is { label: string; before: Id; after: Id } => v.before != null && v.after != null),
+          }))),
+        },
+        services: {
+          eyebrow: rebuilds.services.eyebrow, heading: rebuilds.services.heading,
+          items: await Promise.all(rebuilds.services.items.map(async (x) => ({ title: x.title, body: x.body, note: x.note, sheet: await pdf(x.sheet) }))),
+        },
+        loaner: rebuilds.loaner,
+        featured: {
+          eyebrow: f.eyebrow, heading: f.heading, body: paras(f.body), note: f.note,
+          gallery: await photos(f.gallery), sheet: await pdf(f.sheet),
+          columns: f.columns.map((c) => ({ title: c.title, items: lines(c.items) })),
+        },
+        cta: rebuilds.cta,
+      },
+    });
+    log.push("CSI: added the rebuilds overview page");
+  }
+
+  // ---- CSI menu ----
+  if ((await count("menus", "csi")) === 0) {
+    const row = (n: NavItem) => ({ label: n.label, href: n.href });
+    const items = menu.map((top) => ({
+      ...row(top),
+      dropdown: (top.children ?? []).map((d) => ({ ...row(d), subitems: (d.children ?? []).map(row) })),
+    }));
+    await payload.create({ collection: "menus", draft: false, data: { tenant: csi, _status: "published", items } });
+    log.push("CSI: added the menu");
   }
 
   // ---- World Cup and World Contract: machines and case studies ----

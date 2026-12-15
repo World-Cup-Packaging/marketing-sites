@@ -17,6 +17,9 @@ export const previewPaths: Record<string, (doc: Record<string, unknown>) => stri
   machines: (doc) => `/machines/${doc.slug ?? ""}`,
   "machine-types": (doc) => `/machines/${doc.slug ?? ""}`,
   banners: () => "/",
+  "home-page": () => "/",
+  "rebuilds-page": () => "/rebuilds",
+  menus: () => "/",
 };
 
 function siteUrls(): Record<string, string> {

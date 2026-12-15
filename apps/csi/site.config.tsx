@@ -1,4 +1,5 @@
 import type { SiteConfig } from "@sites/ui";
+import { menu } from "@sites/content/csi/static";
 
 // Everything specific to Converting Systems Inc.: name, colors, menu and contact details.
 export const site: SiteConfig = {
@@ -13,48 +14,8 @@ export const site: SiteConfig = {
     // Other versions in /brand: csi-logo-dark/black (same logo), csi-logo-tile* (option 3), csi-logo-classic* (the old logo).
     <img src="/brand/csi-logo.svg" alt="Converting Systems Inc." width={184} height={64} style={{ height: 64, width: "auto" }} />
   ),
-  // Menu follows Carrie's "Landing Pages" list (Master spreadsheet, Dec 2026).
-  nav: [
-    { label: "New machines", href: "/machines", children: [
-      { label: "Winders", href: "/machines/winders", children: [
-        { label: "Dual turret winders", href: "/machines/dual-turret-winders" },
-        { label: "Single turret winders", href: "/machines/single-turret-winders" },
-        { label: "Cantilevered torque winders", href: "/machines/cantilevered-torque-winders" },
-        { label: "Coreless winders", href: "/machines/coreless-winder-825" },
-        { label: "Budget winders", href: "/machines/budget-winders" },
-        { label: "Unwinders", href: "/machines/unwinders" },
-      ] },
-      { label: "Bag machines", href: "/machines/bag-machines" },
-      { label: "Separators", href: "/machines/bag-separator" },
-    ] },
-    { label: "Rebuilds", href: "/rebuilds", children: [
-      { label: "Winders", href: "/rebuilds/winders" },
-      { label: "Bag machines", href: "/rebuilds/bag-machines" },
-      { label: "Separators", href: "/rebuilds/separators" },
-      { label: "Controls only", href: "/rebuilds/controls" },
-      { label: "Loaner Program", href: "/rebuilds/loaner-program" },
-    ] },
-    { label: "Add-ons", href: "/add-ons", children: [
-      { label: "Safety upgrades", href: "/add-ons/safety-upgrades" },
-      { label: "Edge trimmers", href: "/add-ons/edge-trimmers" },
-      { label: "Slit sealers", href: "/add-ons/slit-sealers" },
-    ] },
-    { label: "Service", href: "/service", children: [
-      { label: "Start-ups", href: "/service/start-ups" },
-      { label: "Post-sales support", href: "/service/post-sales-support" },
-    ] },
-    { label: "CSI-Parts", href: "/parts" },
-    { label: "Case studies", href: "/case-studies", children: [
-      { label: "Cantilevered Torque Winder", href: "/case-studies/cantilevered-torque-winder" },
-      { label: "Safety upgrades", href: "/case-studies/safety-upgrades" },
-    ] },
-    { label: "Industries", href: "/industries", children: [
-      { label: "Blown film", href: "/industries/blown-film" },
-      { label: "Paper", href: "/industries/paper" },
-      { label: "Non-woven", href: "/industries/non-woven" },
-    ] },
-    { label: "About", href: "/about" },
-  ],
+  // The menu is edited in the website editor (Menu). This is the starting copy, in packages/content/src/csi/menu.ts.
+  nav: menu,
   phone: "847-519-0232",
   phoneHref: "tel:+18475190232",
   email: "sales@convertingsystems.com",

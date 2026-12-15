@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCaseStudies } from "@sites/data";
-import { Banner, BeforeAfter, FactsBar, Footer, Header, Photo, QuoteSection, quoteHref } from "@sites/ui";
-import { getBannerSlides } from "@sites/content/csi";
+import { Banner, BeforeAfter, FactsBar, Photo, QuoteSection } from "@sites/ui";
+import { getBannerSlides, getHome } from "@sites/content/csi";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { site } from "@/site.config";
 import { submitQuote } from "./actions";
 
@@ -13,64 +14,59 @@ export const metadata: Metadata = {
   openGraph: { url: "/" },
 };
 
-const industries = [["Blown film", "/industries/blown-film"], ["Paper", "/industries/paper"], ["Non-woven", "/industries/non-woven"]];
-
+// Everything below the banner comes from the editor's "Homepage" (or packages/content/src/csi/home.ts).
 export default async function Home() {
-  const [cases, bannerSlides] = await Promise.all([getCaseStudies("csi"), getBannerSlides()]);
+  const [cases, bannerSlides, home] = await Promise.all([getCaseStudies("csi"), getBannerSlides(), getHome()]);
+  const { intro, rebuild, service } = home;
   return (
     <>
-      <Header site={site} />
+      <SiteHeader />
       <main id="main">
         <Banner slides={bannerSlides} label="Converting Systems Inc." />
-        <FactsBar items={[
-          { big: "New machines", small: "Winders, bag machines, separators" },
-          { big: "Rebuilds", small: "Older machines brought up to date" },
-          { big: "CSI-Parts", small: "Custom and hard-to-find parts" },
-          { big: "US and overseas", small: "Machines running worldwide" },
-        ]} />
+        {home.facts.length ? <FactsBar items={home.facts} /> : null}
 
-        <section className="section">
-          <div className="wrap">
-            <p className="eyebrow">One source for your film line</p>
-            <h2 className="h2">The machine you need, without every bell and whistle you don&apos;t</h2>
-            <p className="lead">Most of what we build is changed for the customer&apos;s film, roll size and floor. You get dependable equipment and a price that pays back.</p>
-            <div className="grid cols-3 mt-40">
-              <Link href="/machines" className="card">
-                <Photo src="/images/bag-machine-clamshell-guard.webp" alt="New CSI bag machine with clear clamshell safety guard" />
-                <div className="card-body"><h3>New machines</h3><p className="muted">Winders, coreless winders, bag machines and separators, built to your spec.</p><span className="more">See new machines</span></div>
-              </Link>
-              <Link href="/rebuilds" className="card">
-                <Photo src="/images/rebuild-separator-before.webp" alt="Worn separator as it arrived at CSI for rebuilding" />
-                <div className="card-body"><h3>Rebuilds and upgrades</h3><p className="muted">Bring older CSI and other makes up to today&apos;s standards for a fraction of new.</p><span className="more">See before and after</span></div>
-              </Link>
-              <div id="parts" className="card" style={{ scrollMarginTop: 96 }}>
-                <div className="ph" style={{ background: "#fff", borderBottom: "1px solid var(--line)" }}><img src="/brand/csi-parts-logo.svg" alt="CSI-Parts, a division of Converting Systems Inc." style={{ width: "80%", height: "auto" }} /></div>
-                <div className="card-body"><h3>CSI-Parts</h3><p className="muted">Replacement parts, plus reverse engineering and fabrication of custom and hard-to-find parts.</p><Link href="/parts" className="more">See CSI-Parts</Link></div>
+        {intro.heading || intro.cards.length ? (
+          <section className="section">
+            <div className="wrap">
+              {intro.eyebrow ? <p className="eyebrow">{intro.eyebrow}</p> : null}
+              {intro.heading ? <h2 className="h2">{intro.heading}</h2> : null}
+              {intro.body ? <p className="lead">{intro.body}</p> : null}
+              {intro.cards.length ? (
+                <div className="grid cols-3 mt-40">
+                  {intro.cards.map((c) => (
+                    <Link key={c.title} href={c.href} className="card">
+                      {c.image && c.contain ? (
+                        <div className="ph" style={{ background: "#fff", borderBottom: "1px solid var(--line)" }}><img src={c.image.src} alt={c.image.alt} style={{ width: "80%", height: "auto" }} /></div>
+                      ) : c.image ? (
+                        <Photo src={c.image.src} alt={c.image.alt} />
+                      ) : null}
+                      <div className="card-body"><h3>{c.title}</h3>{c.body ? <p className="muted">{c.body}</p> : null}<span className="more">{c.linkLabel}</span></div>
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+
+        {rebuild.heading ? (
+          <section className="section dark">
+            <div className="wrap split">
+              <div>
+                {rebuild.eyebrow ? <p className="eyebrow">{rebuild.eyebrow}</p> : null}
+                <h2 className="h2">{rebuild.heading}</h2>
+                {rebuild.body ? <p className="lead" style={{ marginBottom: 24 }}>{rebuild.body}</p> : null}
+                {rebuild.button ? <Link href={rebuild.button.href} className="btn btn-ghost">{rebuild.button.label}</Link> : null}
               </div>
+              {rebuild.before && rebuild.after ? <BeforeAfter before={rebuild.before} after={rebuild.after} caption={rebuild.caption} /> : null}
             </div>
-          </div>
-        </section>
-
-        <section className="section dark">
-          <div className="wrap split">
-            <div>
-              <p className="eyebrow">Rebuilds</p>
-              <h2 className="h2">Same machine. Years more life.</h2>
-              <p className="lead" style={{ marginBottom: 24 }}>We strip it down, replace what&apos;s worn, update the controls and safety, and send it back ready to run.</p>
-              <Link href="/rebuilds" className="btn btn-ghost">How rebuilds work</Link>
-            </div>
-            <BeforeAfter
-              before={{ src: "/images/rebuild-separator-before.webp", alt: "Bag separator as it arrived: worn green paint and old controls" }}
-              after={{ src: "/images/rebuild-separator-after.webp", alt: "The same separator after a CSI rebuild, repainted with new controls and guarding" }}
-              caption="Bag separator, before and after a CSI rebuild."
-            />
-          </div>
-        </section>
+          </section>
+        ) : null}
 
         <section id="cases" className="section">
           <div className="wrap">
-            <p className="eyebrow">Case studies</p>
-            <h2 className="h2">Proof from the plant floor</h2>
+            {home.cases.eyebrow ? <p className="eyebrow">{home.cases.eyebrow}</p> : null}
+            {home.cases.heading ? <h2 className="h2">{home.cases.heading}</h2> : null}
             {cases.length ? <div className="grid cols-3 mt-40">
               {cases.map((c) => (
                 <article key={c.slug} className="card flat">
@@ -80,26 +76,37 @@ export default async function Home() {
                   <p className="small muted" style={{ marginTop: "auto" }}>{c.result}</p>
                 </article>
               ))}
-            </div> : <p className="lead">Blown and cast film, packaging, converting and printing plants across the US and overseas run CSI machines.</p>}
-            <div className="chips mt-40"><b style={{ marginRight: 6 }}>Industries we serve:</b>{industries.map(([i, href]) => <Link key={i} href={href} className="chip">{i}</Link>)}</div>
+            </div> : home.cases.emptyText ? <p className="lead">{home.cases.emptyText}</p> : null}
+            {home.cases.industries.length ? (
+              <div className="chips mt-40">
+                {home.cases.industriesLabel ? <b style={{ marginRight: 6 }}>{home.cases.industriesLabel}</b> : null}
+                {home.cases.industries.map((i) => <Link key={i.href} href={i.href} className="chip">{i.label}</Link>)}
+              </div>
+            ) : null}
           </div>
         </section>
 
-        <section id="about" className="section tint">
-          <div className="wrap split">
-            <Photo src="/images/rebuild-gec1008-after.webp" alt="A rebuilt winder on the CSI shop floor" />
-            <div>
-              <p className="eyebrow">Service</p>
-              <h2 className="h2">We keep your line running</h2>
-              <p className="lead" style={{ marginBottom: 24 }}>Already run CSI equipment? Soon you will be able to log in to see your machines, parts lists and manuals, and order parts without the phone tag.</p>
-              <div className="btn-row"><Link href="/service" className="btn btn-primary">Our service</Link><Link href="/login" className="btn btn-outline">Customer login</Link></div>
+        {service.heading ? (
+          <section id="about" className="section tint">
+            <div className="wrap split">
+              {service.image ? <Photo src={service.image.src} alt={service.image.alt} /> : <div />}
+              <div>
+                {service.eyebrow ? <p className="eyebrow">{service.eyebrow}</p> : null}
+                <h2 className="h2">{service.heading}</h2>
+                {service.body ? <p className="lead" style={{ marginBottom: 24 }}>{service.body}</p> : null}
+                {service.buttons.length ? (
+                  <div className="btn-row">
+                    {service.buttons.map((b, i) => <Link key={b.href} href={b.href} className={`btn ${i === 0 ? "btn-primary" : "btn-outline"}`}>{b.label}</Link>)}
+                  </div>
+                ) : null}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        ) : null}
 
-        <QuoteSection site={site} title="Tell us about your line" action={submitQuote} body="A few quick answers and we will call you to talk it through." />
+        <QuoteSection site={site} title={home.quote.title || "Tell us about your line"} action={submitQuote} body={home.quote.body} />
       </main>
-      <Footer site={site} />
+      <SiteFooter />
     </>
   );
 }
