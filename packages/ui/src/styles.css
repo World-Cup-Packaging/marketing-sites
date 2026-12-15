@@ -130,8 +130,13 @@ a.card:hover h3 { color: var(--accent-text); }
 
 /* Before / after toggle */
 .toggle { display: flex; gap: 8px; margin-top: 24px; }
-.toggle button { background: transparent; color: #fff; border: 2px solid var(--on-dark-muted); border-radius: 999px; padding: 10px 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.toggle button { background: #fff; color: var(--ink); border: 2px solid var(--line-strong); border-radius: 999px; padding: 10px 22px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.toggle button:hover { border-color: var(--accent); }
 .toggle button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.dark .toggle button, .deep .toggle button, .hero .toggle button { background: transparent; color: #fff; border-color: var(--on-dark-muted); }
+.dark .toggle button[aria-pressed="true"], .deep .toggle button[aria-pressed="true"], .hero .toggle button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.ba-caption { margin-top: 12px; color: var(--muted); }
+.dark .ba-caption, .deep .ba-caption, .hero .ba-caption { color: var(--on-dark-muted); }
 
 /* Quote form */
 .form { background: var(--tint); border-radius: 12px; padding: 28px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }

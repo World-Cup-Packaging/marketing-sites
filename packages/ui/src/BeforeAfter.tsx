@@ -18,7 +18,7 @@ export function BeforeAfter({ before, after, caption }: { before: Shot; after: S
         <button type="button" aria-pressed={view === "before"} onClick={() => setView("before")}>Before</button>
         <button type="button" aria-pressed={view === "after"} onClick={() => setView("after")}>After</button>
       </div>
-      {caption ? <figcaption className="small" style={{ marginTop: 12, color: "var(--on-dark-muted)" }}>{caption}</figcaption> : null}
+      {caption ? <figcaption className="small ba-caption">{caption}</figcaption> : null}
     </figure>
   );
 }
