@@ -15,7 +15,9 @@ import { Pages } from "./collections/Pages";
 import { Tenants } from "./collections/Tenants";
 import { Users } from "./collections/Users";
 import { migrations } from "./migrations";
+import { previewPaths, previewUrl } from "./preview";
 import { loadStarterContent } from "./seed";
+import type { CollectionConfig } from "payload";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const env = process.env;
@@ -30,8 +32,18 @@ export default buildConfig({
     avatar: "default",
     importMap: { baseDir: dirname },
     components: { beforeDashboard: ["/components/Welcome#Welcome"] },
+    // Side-by-side preview of the real website while editing (the "Live Preview" button).
+    livePreview: {
+      collections: Object.keys(previewPaths),
+      url: async ({ data, collectionConfig, req }) => (collectionConfig ? await previewUrl(collectionConfig.slug, data, req) : null) ?? "",
+      breakpoints: [
+        { name: "phone", label: "Phone", width: 390, height: 844 },
+        { name: "tablet", label: "Tablet", width: 820, height: 1180 },
+        { name: "desktop", label: "Computer", width: 1440, height: 900 },
+      ],
+    },
   },
-  collections: [Pages, Machines, MachineTypes, CaseStudies, Banners, Media, Tenants, Users],
+  collections: [Pages, Machines, MachineTypes, CaseStudies, Banners, Media, Tenants, Users].map(withPreview),
   db: postgresAdapter({
     pool: { connectionString: env.DATABASE_URI, max: 3 },
     // Kept in its own "payload" schema, away from Supabase's public API.
@@ -45,6 +57,30 @@ export default buildConfig({
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   graphQL: { disable: true },
   endpoints: [
+    {
+      // Unpublished content for a website in preview mode. Asked for by the website's
+      // server with the shared PREVIEW_SECRET, never by browsers.
+      path: "/preview-content/:collection",
+      method: "get",
+      handler: async (req) => {
+        const secret = env.PREVIEW_SECRET;
+        if (!secret || req.headers.get("x-preview-secret") !== secret) return Response.json({ error: "Not allowed." }, { status: 401 });
+        const collection = String(req.routeParams?.collection ?? "");
+        const company = req.searchParams.get("company") ?? "";
+        if (!(collection in previewPaths || collection === "case-studies") || !/^[a-z0-9-]+$/.test(company)) return Response.json({ error: "Unknown collection or website." }, { status: 400 });
+        const depth = Math.min(Number(req.searchParams.get("depth") ?? 1) || 0, 2);
+        const result = await req.payload.find({
+          collection: collection as "pages",
+          where: { "tenant.slug": { equals: company } },
+          draft: true,
+          pagination: false,
+          depth,
+          sort: "sortOrder",
+          overrideAccess: true,
+        });
+        return Response.json({ docs: result.docs }, { headers: { "Cache-Control": "no-store" } });
+      },
+    },
     {
       path: "/load-starter-content",
       method: "post",
@@ -94,3 +130,17 @@ export default buildConfig({
     }),
   ],
 });
+
+/** Adds the Preview button and autosave (so Live Preview updates as you type) to collections the websites can preview. */
+function withPreview(c: CollectionConfig): CollectionConfig {
+  if (!(c.slug in previewPaths)) return c;
+  const drafts = typeof c.versions === "object" && c.versions.drafts ? c.versions.drafts : true;
+  return {
+    ...c,
+    admin: { ...c.admin, preview: (doc, { req }) => previewUrl(c.slug, doc as Record<string, unknown>, req) },
+    versions: {
+      ...(typeof c.versions === "object" ? c.versions : {}),
+      drafts: { ...(typeof drafts === "object" ? drafts : {}), autosave: { interval: 800 } },
+    },
+  };
+}

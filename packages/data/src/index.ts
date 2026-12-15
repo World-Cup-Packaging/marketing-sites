@@ -4,7 +4,7 @@ import { seedCaseStudies, seedFor, seedProducts } from "./seed";
 import type { CaseStudy, Company, Product, QuoteRequest } from "./types";
 
 export type { CaseStudy, Company, Product, QuoteRequest, Spec } from "./types";
-export { CMS_REFRESH_SECONDS, cmsConnected, cmsFileUrl, cmsFind, cmsLines, cmsParagraphs } from "./cms";
+export { CMS_REFRESH_SECONDS, cmsConnected, cmsFileUrl, cmsFind, cmsLines, cmsParagraphs, cmsUrl } from "./cms";
 export { seedCaseStudies, seedProducts } from "./seed";
 
 // The sites read from Supabase when these two settings are present
