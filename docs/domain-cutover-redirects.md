@@ -43,8 +43,9 @@ Repeat for World Cup (`worldcuppack.com`) and World Contract (`worldcontractpack
 
 ## Decisions worth a look
 
-- **No news, careers or privacy page on the new CSI site yet.** Old news/press posts go to About,
-  careers to Contact, privacy policy to the home page. If we add those pages, point these lines there.
+- **No news or careers page on the new CSI site yet.** Old news/press posts go to About and
+  careers to Contact. If we add those pages, point these lines there.
+- Old privacy policy links on CSI and World Cup go to the new `/privacy` page (added in PR 14).
 - Old machine pages for models the new site doesn't have yet (1008D, 1801V, 1820, 1830, 1850,
   2410, 3001S, 3000 unwinder) go to the closest category page.
 - Old video pages go to the page about the machine in the video.
@@ -66,8 +67,8 @@ Repeat for World Cup (`worldcuppack.com`) and World Contract (`worldcontractpack
 | `convertingsystems.com/mailing-list` | `/contact` |  |
 | `convertingsystems.com/price-matching-program` | `/contact` |  |
 | `convertingsystems.com/current-promotions` | `/contact` |  |
-| `convertingsystems.com/disclaimer--privacy-policy` | `/` | no privacy page yet |
-| `convertingsystems.com/mobileprivacypolicy` | `/` | News and press: no news page on the new site, so they go to About |
+| `convertingsystems.com/disclaimer--privacy-policy` | `/privacy` |  |
+| `convertingsystems.com/mobileprivacypolicy` | `/privacy` |  |
 | `convertingsystems.com/news` | `/about` |  |
 | `convertingsystems.com/news-blogs` | `/about` |  |
 | `convertingsystems.com/mobilenews` | `/about` |  |
@@ -84,7 +85,7 @@ Repeat for World Cup (`worldcuppack.com`) and World Contract (`worldcontractpack
 | `convertingsystems.com/special-notices` | `/about` |  |
 | `convertingsystems.com/csi-acquires-jc-press-release` | `/about` |  |
 | `convertingsystems.com/csi-npe2018-happy-hour` | `/about` |  |
-| `convertingsystems.com/vertical-head-bag-machine-release` | `/machines/bag-machines` | Machines: all, winders |
+| `convertingsystems.com/vertical-head-bag-machine-release` | `/machines/bag-machines` |  |
 | `convertingsystems.com/equipment` | `/machines` |  |
 | `convertingsystems.com/mobileequipment` | `/machines` |  |
 | `convertingsystems.com/winderunwinder` | `/machines/winders` |  |
@@ -105,7 +106,7 @@ Repeat for World Cup (`worldcuppack.com`) and World Contract (`worldcontractpack
 | `convertingsystems.com/coreless-winder-825` | `/machines/coreless-winder-825` |  |
 | `convertingsystems.com/coreless-winder-options` | `/machines/coreless-winder-825` |  |
 | `convertingsystems.com/center-driven-unwinder` | `/machines/unwinders` |  |
-| `convertingsystems.com/surface-driven-unwinder-3000` | `/machines/unwinders` | Machines: bag machines and separators |
+| `convertingsystems.com/surface-driven-unwinder-3000` | `/machines/unwinders` |  |
 | `convertingsystems.com/bag-machine` | `/machines/bag-machines` |  |
 | `convertingsystems.com/bag-machine-options` | `/machines/bag-machines` |  |
 | `convertingsystems.com/servo-shuttle-bag-1801` | `/machines/bag-machine-1801` |  |
@@ -116,22 +117,22 @@ Repeat for World Cup (`worldcuppack.com`) and World Contract (`worldcontractpack
 | `convertingsystems.com/hi-spd-garment-bag-1850` | `/machines/bag-machines` |  |
 | `convertingsystems.com/separator` | `/machines/bag-separator` |  |
 | `convertingsystems.com/csi-separator` | `/machines/bag-separator` |  |
-| `convertingsystems.com/separator-options` | `/machines/bag-separator` | Add-ons and controls |
+| `convertingsystems.com/separator-options` | `/machines/bag-separator` |  |
 | `convertingsystems.com/auxiliary-equipment` | `/add-ons` |  |
 | `convertingsystems.com/roll-lifter` | `/add-ons` |  |
-| `convertingsystems.com/upgrades--controls` | `/rebuilds/controls` | Rebuilds |
+| `convertingsystems.com/upgrades--controls` | `/rebuilds/controls` |  |
 | `convertingsystems.com/rebuilding-services` | `/rebuilds` |  |
 | `convertingsystems.com/machine-rebuilding` | `/rebuilds` |  |
 | `convertingsystems.com/winder-rebuilding` | `/rebuilds/winders` |  |
 | `convertingsystems.com/coreless-rebuilding` | `/rebuilds/winders` |  |
 | `convertingsystems.com/bag-machine-rebuilding` | `/rebuilds/bag-machines` |  |
-| `convertingsystems.com/separator-rebuilding` | `/rebuilds/separators` | Parts and service |
+| `convertingsystems.com/separator-rebuilding` | `/rebuilds/separators` |  |
 | `convertingsystems.com/about-csi--csi-parts` | `/parts` |  |
 | `convertingsystems.com/about-csi--csi-parts-old` | `/parts` |  |
 | `convertingsystems.com/in-house-part-fabrication` | `/parts` |  |
 | `convertingsystems.com/bag-machine-part-rebuilds--kits` | `/parts` |  |
 | `convertingsystems.com/support` | `/service/post-sales-support` |  |
-| `convertingsystems.com/error-code-look-up` | `/service/post-sales-support` | Videos: each goes to the page about that machine |
+| `convertingsystems.com/error-code-look-up` | `/service/post-sales-support` |  |
 | `convertingsystems.com/videos` | `/machines` |  |
 | `convertingsystems.com/videos_1001dwinderrebuilddemo` | `/rebuilds/winders` |  |
 | `convertingsystems.com/videos_1001dwinderrebuilddemosheeting` | `/rebuilds/winders` |  |
@@ -157,7 +158,7 @@ Repeat for World Cup (`worldcuppack.com`) and World Contract (`worldcontractpack
 | `convertingsystems.com/videos_quicktips_csiparts_account` | `/parts` |  |
 | `convertingsystems.com/videos_quicktips_discounts` | `/parts` |  |
 | `convertingsystems.com/videos_quicktips_po_number` | `/parts` |  |
-| `convertingsystems.com/videos_template` | `/` | Blog posts (/p/...) |
+| `convertingsystems.com/videos_template` | `/` |  |
 | `convertingsystems.com/p/new-competitor-price-matching-program` | `/contact` |  |
 | `convertingsystems.com/p/new-loaner-program-for-bag-machines-winders` | `/rebuilds/loaner-program` |  |
 | `convertingsystems.com/p/year-end-10-off-parts-promotion` | `/parts` |  |
@@ -170,7 +171,7 @@ Repeat for World Cup (`worldcuppack.com`) and World Contract (`worldcontractpack
 | `convertingsystems.com/p/new-csi-model-3001s-32-diameter-single-turret-winder` | `/machines/single-turret-winders` |  |
 | `convertingsystems.com/p/new-gec-1008d-premier-rebuilding-services` | `/rebuilds/winders` |  |
 | `convertingsystems.com/p/foster-roll-lifters-added-to-our-product-line` | `/add-ons` |  |
-| `convertingsystems.com/p/new-changes-coming-to-our-website` | `/` | Catch-alls for anything in these old families not listed above |
+| `convertingsystems.com/p/new-changes-coming-to-our-website` | `/` |  |
 | `convertingsystems.com/p/:slug` | `/about` |  |
 | `convertingsystems.com/videos_:slug` | `/machines` |  |
 
@@ -189,7 +190,7 @@ Repeat for World Cup (`worldcuppack.com`) and World Contract (`worldcontractpack
 | `worldcuppack.com/product-item/in-line-machine` | `/machines` |  |
 | `worldcuppack.com/contact-us` | `/contact` |  |
 | `worldcuppack.com/contact-world-cup-package-for-parts-or-services` | `/contact` |  |
-| `worldcuppack.com/privacy-policy` | `/` | no privacy page yet |
+| `worldcuppack.com/privacy-policy` | `/privacy` |  |
 | `worldcuppack.com/product-item/:slug` | `/machines` |  |
 | `worldcuppack.com/product-entries/:slug` | `/machines` |  |
 
@@ -201,8 +202,8 @@ Repeat for World Cup (`worldcuppack.com`) and World Contract (`worldcontractpack
 | `worldcontractpack.com/services.php` | `/services` |  |
 | `worldcontractpack.com/materials.php` | `/services` |  |
 | `worldcontractpack.com/pictures.php` | `/services` |  |
-| `worldcontractpack.com/certifications.php` | `/#quality` | Old certificate PDFs (the SQF one is from 2014 and expired): send people |
-| `worldcontractpack.com/Certifications/:file*` | `/#quality` | Pages that may have existed but are not in Google today |
+| `worldcontractpack.com/certifications.php` | `/#quality` |  |
+| `worldcontractpack.com/Certifications/:file*` | `/#quality` |  |
 | `worldcontractpack.com/about.php` | `/` |  |
 | `worldcontractpack.com/contact.php` | `/contact` |  |
 | `worldcontractpack.com/:page.php` | `/` |  |

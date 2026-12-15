@@ -22,7 +22,7 @@ export const legacy: Legacy[] = [
   ["/product-item/in-line-machine", "/machines"],
   ["/contact-us", "/contact"],
   ["/contact-world-cup-package-for-parts-or-services", "/contact"],
-  ["/privacy-policy", "/"], // no privacy page yet
+  ["/privacy-policy", "/privacy"],
   // Any other old product page
   ["/product-item/:slug", "/machines"],
   ["/product-entries/:slug", "/machines"],

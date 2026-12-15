@@ -26,8 +26,8 @@ export const legacy: Legacy[] = [
   ["/mailing-list", "/contact"],
   ["/price-matching-program", "/contact"],
   ["/current-promotions", "/contact"],
-  ["/disclaimer--privacy-policy", "/"], // no privacy page yet
-  ["/mobileprivacypolicy", "/"],
+  ["/disclaimer--privacy-policy", "/privacy"],
+  ["/mobileprivacypolicy", "/privacy"],
 
   // News and press: no news page on the new site, so they go to About
   ["/news", "/about"],
