@@ -138,6 +138,7 @@ export async function loadStarterContent(payload: Payload, csiSiteUrl?: string):
           models: c.models.map((s) => machineIds.get(s)).filter((x): x is Id => x != null),
           also: lines(c.also), needs: lines(c.needs),
           image: c.image ? await fileId(c.image.src, c.image.alt) : undefined,
+          gallery: await photos(c.gallery),
           subcategories: await Promise.all((c.subcategories ?? []).map(async (s) => ({ title: s.title, body: s.body, href: s.href, image: await fileId(s.image || undefined, s.title) }))),
         },
       });

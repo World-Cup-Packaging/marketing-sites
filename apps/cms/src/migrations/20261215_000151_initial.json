@@ -4627,6 +4627,124 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "payload.machine_types_gallery": {
+      "name": "machine_types_gallery",
+      "schema": "payload",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "image_id": {
+          "name": "image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "caption": {
+          "name": "caption",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "machine_types_gallery_order_idx": {
+          "name": "machine_types_gallery_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "machine_types_gallery_parent_id_idx": {
+          "name": "machine_types_gallery_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "machine_types_gallery_image_idx": {
+          "name": "machine_types_gallery_image_idx",
+          "columns": [
+            {
+              "expression": "image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "machine_types_gallery_image_id_media_id_fk": {
+          "name": "machine_types_gallery_image_id_media_id_fk",
+          "tableFrom": "machine_types_gallery",
+          "tableTo": "media",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "machine_types_gallery_parent_id_fk": {
+          "name": "machine_types_gallery_parent_id_fk",
+          "tableFrom": "machine_types_gallery",
+          "tableTo": "machine_types",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "payload.machine_types_needs": {
       "name": "machine_types_needs",
       "schema": "payload",
@@ -5260,6 +5378,130 @@
         "_machine_types_v_version_subcategories_parent_id_fk": {
           "name": "_machine_types_v_version_subcategories_parent_id_fk",
           "tableFrom": "_machine_types_v_version_subcategories",
+          "tableTo": "_machine_types_v",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "payload._machine_types_v_version_gallery": {
+      "name": "_machine_types_v_version_gallery",
+      "schema": "payload",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "image_id": {
+          "name": "image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "caption": {
+          "name": "caption",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "_uuid": {
+          "name": "_uuid",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "_machine_types_v_version_gallery_order_idx": {
+          "name": "_machine_types_v_version_gallery_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_machine_types_v_version_gallery_parent_id_idx": {
+          "name": "_machine_types_v_version_gallery_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_machine_types_v_version_gallery_image_idx": {
+          "name": "_machine_types_v_version_gallery_image_idx",
+          "columns": [
+            {
+              "expression": "image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_machine_types_v_version_gallery_image_id_media_id_fk": {
+          "name": "_machine_types_v_version_gallery_image_id_media_id_fk",
+          "tableFrom": "_machine_types_v_version_gallery",
+          "tableTo": "media",
+          "schemaTo": "payload",
+          "columnsFrom": [
+            "image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_machine_types_v_version_gallery_parent_id_fk": {
+          "name": "_machine_types_v_version_gallery_parent_id_fk",
+          "tableFrom": "_machine_types_v_version_gallery",
           "tableTo": "_machine_types_v",
           "schemaTo": "payload",
           "columnsFrom": [
@@ -8566,6 +8808,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f80c1e18-ca53-408a-8f40-da775bceba94",
+  "id": "6200f6d3-fb12-4316-8ea5-48376a5e3cd4",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

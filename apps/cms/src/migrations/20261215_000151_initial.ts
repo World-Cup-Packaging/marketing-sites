@@ -381,6 +381,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"image_id" integer
   );
   
+  CREATE TABLE "payload"."machine_types_gallery" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"image_id" integer,
+  	"caption" varchar
+  );
+  
   CREATE TABLE "payload"."machine_types_needs" (
   	"_order" integer NOT NULL,
   	"_parent_id" integer NOT NULL,
@@ -427,6 +435,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"href" varchar,
   	"body" varchar,
   	"image_id" integer,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "payload"."_machine_types_v_version_gallery" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" integer NOT NULL,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"image_id" integer,
+  	"caption" varchar,
   	"_uuid" varchar
   );
   
@@ -726,6 +743,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload"."machine_types_also" ADD CONSTRAINT "machine_types_also_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."machine_types"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."machine_types_subcategories" ADD CONSTRAINT "machine_types_subcategories_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."machine_types_subcategories" ADD CONSTRAINT "machine_types_subcategories_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."machine_types"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload"."machine_types_gallery" ADD CONSTRAINT "machine_types_gallery_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "payload"."machine_types_gallery" ADD CONSTRAINT "machine_types_gallery_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."machine_types"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."machine_types_needs" ADD CONSTRAINT "machine_types_needs_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."machine_types"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."machine_types" ADD CONSTRAINT "machine_types_tenant_id_tenants_id_fk" FOREIGN KEY ("tenant_id") REFERENCES "payload"."tenants"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."machine_types" ADD CONSTRAINT "machine_types_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
@@ -734,6 +753,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload"."_machine_types_v_version_also" ADD CONSTRAINT "_machine_types_v_version_also_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_machine_types_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."_machine_types_v_version_subcategories" ADD CONSTRAINT "_machine_types_v_version_subcategories_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."_machine_types_v_version_subcategories" ADD CONSTRAINT "_machine_types_v_version_subcategories_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_machine_types_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload"."_machine_types_v_version_gallery" ADD CONSTRAINT "_machine_types_v_version_gallery_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "payload"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "payload"."_machine_types_v_version_gallery" ADD CONSTRAINT "_machine_types_v_version_gallery_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_machine_types_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."_machine_types_v_version_needs" ADD CONSTRAINT "_machine_types_v_version_needs_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "payload"."_machine_types_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload"."_machine_types_v" ADD CONSTRAINT "_machine_types_v_parent_id_machine_types_id_fk" FOREIGN KEY ("parent_id") REFERENCES "payload"."machine_types"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payload"."_machine_types_v" ADD CONSTRAINT "_machine_types_v_version_tenant_id_tenants_id_fk" FOREIGN KEY ("version_tenant_id") REFERENCES "payload"."tenants"("id") ON DELETE set null ON UPDATE no action;
@@ -881,6 +902,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "machine_types_subcategories_order_idx" ON "payload"."machine_types_subcategories" USING btree ("_order");
   CREATE INDEX "machine_types_subcategories_parent_id_idx" ON "payload"."machine_types_subcategories" USING btree ("_parent_id");
   CREATE INDEX "machine_types_subcategories_image_idx" ON "payload"."machine_types_subcategories" USING btree ("image_id");
+  CREATE INDEX "machine_types_gallery_order_idx" ON "payload"."machine_types_gallery" USING btree ("_order");
+  CREATE INDEX "machine_types_gallery_parent_id_idx" ON "payload"."machine_types_gallery" USING btree ("_parent_id");
+  CREATE INDEX "machine_types_gallery_image_idx" ON "payload"."machine_types_gallery" USING btree ("image_id");
   CREATE INDEX "machine_types_needs_order_idx" ON "payload"."machine_types_needs" USING btree ("_order");
   CREATE INDEX "machine_types_needs_parent_id_idx" ON "payload"."machine_types_needs" USING btree ("_parent_id");
   CREATE INDEX "machine_types_tenant_idx" ON "payload"."machine_types" USING btree ("tenant_id");
@@ -898,6 +922,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_machine_types_v_version_subcategories_order_idx" ON "payload"."_machine_types_v_version_subcategories" USING btree ("_order");
   CREATE INDEX "_machine_types_v_version_subcategories_parent_id_idx" ON "payload"."_machine_types_v_version_subcategories" USING btree ("_parent_id");
   CREATE INDEX "_machine_types_v_version_subcategories_image_idx" ON "payload"."_machine_types_v_version_subcategories" USING btree ("image_id");
+  CREATE INDEX "_machine_types_v_version_gallery_order_idx" ON "payload"."_machine_types_v_version_gallery" USING btree ("_order");
+  CREATE INDEX "_machine_types_v_version_gallery_parent_id_idx" ON "payload"."_machine_types_v_version_gallery" USING btree ("_parent_id");
+  CREATE INDEX "_machine_types_v_version_gallery_image_idx" ON "payload"."_machine_types_v_version_gallery" USING btree ("image_id");
   CREATE INDEX "_machine_types_v_version_needs_order_idx" ON "payload"."_machine_types_v_version_needs" USING btree ("_order");
   CREATE INDEX "_machine_types_v_version_needs_parent_id_idx" ON "payload"."_machine_types_v_version_needs" USING btree ("_parent_id");
   CREATE INDEX "_machine_types_v_parent_idx" ON "payload"."_machine_types_v" USING btree ("parent_id");
@@ -1029,11 +1056,13 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "payload"."_machines_v_rels" CASCADE;
   DROP TABLE "payload"."machine_types_also" CASCADE;
   DROP TABLE "payload"."machine_types_subcategories" CASCADE;
+  DROP TABLE "payload"."machine_types_gallery" CASCADE;
   DROP TABLE "payload"."machine_types_needs" CASCADE;
   DROP TABLE "payload"."machine_types" CASCADE;
   DROP TABLE "payload"."machine_types_rels" CASCADE;
   DROP TABLE "payload"."_machine_types_v_version_also" CASCADE;
   DROP TABLE "payload"."_machine_types_v_version_subcategories" CASCADE;
+  DROP TABLE "payload"."_machine_types_v_version_gallery" CASCADE;
   DROP TABLE "payload"."_machine_types_v_version_needs" CASCADE;
   DROP TABLE "payload"."_machine_types_v" CASCADE;
   DROP TABLE "payload"."_machine_types_v_rels" CASCADE;

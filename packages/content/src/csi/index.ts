@@ -36,6 +36,7 @@ type CmsMachine = {
 type CmsCategory = {
   slug: string; name: string; eyebrow?: string | null; summary?: string | null; intro?: string | null;
   models?: ({ slug?: string } | number | string)[] | null; also?: Lines; needs?: Lines; image?: Media;
+  gallery?: { image?: Media; caption?: string | null }[] | null;
   subcategories?: { title: string; body?: string | null; href: string; image?: Media }[] | null;
 };
 type CmsBanner = {
@@ -97,6 +98,7 @@ function toCategory(c: CmsCategory): Category {
     also: opt(cmsLines(c.also)),
     subcategories: opt((c.subcategories ?? []).map((s) => ({ title: s.title, body: s.body ?? "", href: s.href, image: src(s.image) }))),
     image: c.image && src(c.image) ? shot(c.image) : undefined,
+    gallery: opt((c.gallery ?? []).filter(hasFile).map(photo)),
     needs: opt(cmsLines(c.needs)),
   };
 }

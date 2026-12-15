@@ -428,6 +428,19 @@ export interface MachineType {
     | null;
   image?: (number | null) | Media;
   /**
+   * Optional. Shown as a gallery on the type page; the first photo is the big one.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        /**
+         * Optional, shown under the photo.
+         */
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Shown in a dashed box until the real content is in.
    */
   needs?:
@@ -829,6 +842,13 @@ export interface MachineTypesSelect<T extends boolean = true> {
         id?: T;
       };
   image?: T;
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
   needs?:
     | T
     | {

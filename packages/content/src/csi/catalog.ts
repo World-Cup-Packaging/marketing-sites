@@ -437,6 +437,8 @@ export type Category = {
   also?: string[];
   subcategories?: { title: string; body: string; href: string; image: string }[];
   image?: GalleryImage;
+  /** More photos for the type page; the first is the big one. Falls back to `image`. */
+  gallery?: GalleryImage[];
   needs?: string[];
 };
 
