@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BeforeAfter, Footer, Gallery, Header, PageHero, quoteHref } from "@sites/ui";
+import { BeforeAfter, Footer, Gallery, Header, JsonLd, PageHero, quoteHref } from "@sites/ui";
+import { contentJsonLd } from "@/lib/seo";
 import { site } from "@/site.config";
 import type { ContentPage } from "@sites/content/csi";
 import { pageQuote } from "@/lib/quote";
@@ -30,6 +31,7 @@ export function ContentView({ page, crumbs }: { page: ContentPage; crumbs: { lab
     <>
       <Header site={site} current={top} quote={quote} />
       <main id="main">
+        {contentJsonLd(page, crumbs.length > 1 ? crumbs[0].label : undefined).map((d, i) => (<JsonLd key={i} data={d} />))}
         <PageHero crumb={crumbs.map((c) => c.label).join(" / ")} title={page.title} body={page.summary} />
         {page.gallery?.length ? (
           <section className="section">

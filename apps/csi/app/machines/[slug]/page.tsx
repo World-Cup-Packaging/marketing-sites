@@ -5,7 +5,7 @@ import { Footer, Gallery, Header, JsonLd, PageHero, quoteHref } from "@sites/ui"
 import { Needs } from "@/components/ContentView";
 import { machineQuote } from "@/lib/quote";
 import { site } from "@/site.config";
-import { cmsFileUrl } from "@sites/data";
+import { absolute, breadcrumbJsonLd, orgId, pageMeta } from "@/lib/seo";
 import { alsoBuilt, familySlug, getCategories, getCategory, getMachine, getMachines, type Category, type Machine } from "@sites/content/csi";
 
 export const revalidate = 60;
@@ -18,16 +18,16 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const slug = (await params).slug;
   const c = await getCategory(slug);
-  if (c) return { title: c.name, description: c.summary, alternates: { canonical: `/machines/${c.slug}` } };
+  if (c) return pageMeta({ title: c.name, description: c.summary || c.intro[0] || site.description, path: `/machines/${c.slug}`, image: c.gallery?.[0] ?? c.image, seo: c.seo });
   const m = await getMachine(slug);
   if (!m) return {};
-  const title = `${m.name}, ${m.model}`;
-  return {
-    title,
-    description: `${m.model} ${m.type.toLowerCase()} from Converting Systems Inc. ${m.summary}`,
-    alternates: { canonical: `/machines/${m.slug}` },
-    openGraph: { title, description: m.summary, images: [{ url: m.images[0].src, alt: m.images[0].alt }] },
-  };
+  return pageMeta({
+    title: m.model ? `${m.name}, ${m.model}` : m.name,
+    description: `${m.summary} American-made by Converting Systems Inc.`.length <= 160 ? `${m.summary} American-made by Converting Systems Inc.` : m.summary || `${m.name} from Converting Systems Inc.`,
+    path: `/machines/${m.slug}`,
+    image: m.images[0],
+    seo: m.seo,
+  });
 }
 
 function SpecTable({ rows }: { rows: { label: string; value: string }[] }) {
@@ -67,11 +67,16 @@ export default async function MachinePage({ params }: { params: Promise<{ slug: 
       <main id="main">
         <JsonLd data={{
           "@context": "https://schema.org", "@type": "Product",
-          name: `${m.name} ${m.model}`, model: m.model, description: m.intro.join(" "),
-          category: m.type, image: m.images.map((i) => (i.src.startsWith("/") ? `${site.url}${i.src}` : cmsFileUrl(i.src))),
-          brand: { "@type": "Brand", name: site.name }, manufacturer: { "@type": "Organization", name: site.legalName },
+          "@id": absolute(`/machines/${m.slug}#product`), url: absolute(`/machines/${m.slug}`),
+          name: `${m.name} ${m.model}`.trim(), ...(m.model ? { model: m.model, mpn: m.model.replace(/^Model\s+/i, "") } : {}),
+          description: m.intro.join(" ") || m.summary,
+          category: m.type, image: m.images.map((i) => absolute(i.src)),
+          brand: { "@type": "Brand", name: site.name }, manufacturer: { "@id": orgId },
+          countryOfOrigin: "US",
           additionalProperty: [...m.specs, ...m.footprint].map((s) => ({ "@type": "PropertyValue", name: s.label, value: s.value })),
+          ...(m.sheet ? { subjectOf: { "@type": "DigitalDocument", name: m.sheet.title, encodingFormat: "application/pdf", url: absolute(m.sheet.href) } } : {}),
         }} />
+        <JsonLd data={breadcrumbJsonLd([{ name: "New machines", path: "/machines" }, { name: m.model || m.name, path: `/machines/${m.slug}` }])} />
         <section className="section" style={{ paddingTop: 32 }}>
           <div className="wrap">
             <p className="crumbs on-light" style={{ marginBottom: 24 }}>
@@ -195,6 +200,7 @@ async function CategoryView({ c }: { c: Category }) {
     <>
       <Header site={site} current="/machines" quote={quote} />
       <main id="main">
+        <JsonLd data={breadcrumbJsonLd([{ name: "New machines", path: "/machines" }, { name: c.name, path: `/machines/${c.slug}` }])} />
         <PageHero crumb={`New machines / ${c.eyebrow === "New machines" ? c.name : `${c.eyebrow} / ${c.name}`}`} title={c.name} body={c.summary} />
         <section className="section" style={{ paddingBottom: 40 }}>
           <div className={`wrap${c.image || c.gallery?.length ? " product-top" : ""}`}>

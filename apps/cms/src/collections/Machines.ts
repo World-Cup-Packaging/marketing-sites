@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
 import { publishedOrSignedIn } from "../access";
-import { lines, media, paragraphs, photoList, slug, sortOrder, specTable } from "../fields";
+import { lines, media, paragraphs, photoList, seo, slug, sortOrder, specTable } from "../fields";
 
 /** Machines (CSI's winders and bag machines, World Cup's fillers): each gets its own page. */
 export const Machines: CollectionConfig = {
@@ -64,6 +64,7 @@ export const Machines: CollectionConfig = {
             lines("safety", "Safety"),
           ],
         },
+        { label: "Search & sharing", fields: [seo] },
         {
           label: "Related",
           fields: [{ name: "related", label: "Related machines", type: "relationship", relationTo: "machines", hasMany: true }],
