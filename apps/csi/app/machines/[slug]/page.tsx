@@ -196,7 +196,7 @@ function CategoryView({ c }: { c: Category }) {
         <PageHero crumb={`New machines / ${c.eyebrow === "New machines" ? c.name : `${c.eyebrow} / ${c.name}`}`} title={c.name} body={c.summary} />
         <section className="section" style={{ paddingBottom: 40 }}>
           <div className={`wrap${c.image ? " product-top" : ""}`}>
-            {c.image ? <Gallery images={[c.image]} label={`${c.name} photos`} /> : null}
+            {c.image ? <Gallery images={c.gallery ?? [c.image]} label={`${c.name} photos`} /> : null}
             <div style={{ maxWidth: "44em" }}>
               {c.intro.map((p) => (<p key={p.slice(0, 30)} style={{ fontSize: 18, marginBottom: 16 }}>{p}</p>))}
               <div className="btn-row" style={{ marginTop: 12 }}>
