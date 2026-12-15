@@ -73,6 +73,9 @@ export interface Config {
     'machine-types': MachineType;
     'case-studies': CaseStudy;
     banners: Banner;
+    'home-page': HomePage;
+    'rebuilds-page': RebuildsPage;
+    menus: Menu;
     media: Media;
     tenants: Tenant;
     users: User;
@@ -89,6 +92,9 @@ export interface Config {
     'machine-types': MachineTypesSelect<false> | MachineTypesSelect<true>;
     'case-studies': CaseStudiesSelect<false> | CaseStudiesSelect<true>;
     banners: BannersSelect<false> | BannersSelect<true>;
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
+    'rebuilds-page': RebuildsPageSelect<false> | RebuildsPageSelect<true>;
+    menus: MenusSelect<false> | MenusSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     tenants: TenantsSelect<false> | TenantsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -331,8 +337,6 @@ export interface Media {
    * What the photo shows, for search engines and screen readers (e.g. "CSI 1801 bag machine, front"). For a PDF, its title.
    */
   alt: string;
-  prefix?: string | null;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -630,6 +634,304 @@ export interface Banner {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Everything on the homepage under the rotating banner (the banner has its own page). Empty a section's heading to hide that section.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  /**
+   * Four works best. Drag to reorder.
+   */
+  facts?:
+    | {
+        big: string;
+        small?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  intro?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    body?: string | null;
+    /**
+     * Three works best. Each card is a link.
+     */
+    cards?:
+      | {
+          title: string;
+          /**
+           * e.g. /machines
+           */
+          href: string;
+          body?: string | null;
+          /**
+           * e.g. See new machines
+           */
+          linkLabel?: string | null;
+          image?: (number | null) | Media;
+          contain?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  rebuild?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    body?: string | null;
+    button?: {
+      label?: string | null;
+      /**
+       * A page on the site (e.g. /contact) or a full web address.
+       */
+      href?: string | null;
+    };
+    before?: (number | null) | Media;
+    after?: (number | null) | Media;
+    caption?: string | null;
+  };
+  cases?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    emptyText?: string | null;
+    /**
+     * e.g. Industries we serve:
+     */
+    industriesLabel?: string | null;
+    industries?:
+      | {
+          label: string;
+          href: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  service?: {
+    image?: (number | null) | Media;
+    eyebrow?: string | null;
+    heading?: string | null;
+    body?: string | null;
+    /**
+     * The first button is the solid one.
+     */
+    buttons?:
+      | {
+          label: string;
+          href: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  quote?: {
+    title?: string | null;
+    body?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The main Rebuilds page (/rebuilds). The rebuild pages under it (winders, bag machines...) are under Pages. Empty a section to hide it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rebuilds-page".
+ */
+export interface RebuildsPage {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  title: string;
+  summary?: string | null;
+  steps?:
+    | {
+        title: string;
+        body?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  cardsHeading?: string | null;
+  /**
+   * Each card links to a rebuild page.
+   */
+  subpages?:
+    | {
+        title: string;
+        body?: string | null;
+        /**
+         * e.g. /rebuilds/winders
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  beforeAfter?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    body?: string | null;
+    sets?:
+      | {
+          title: string;
+          views?:
+            | {
+                /**
+                 * e.g. Front or Rear. Shown when there's more than one pair.
+                 */
+                label?: string | null;
+                before: number | Media;
+                after: number | Media;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  services?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    items?:
+      | {
+          title: string;
+          body?: string | null;
+          note?: string | null;
+          sheet?: {
+            file?: (number | null) | Media;
+            title?: string | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  loaner?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    body?: string | null;
+    facts?:
+      | {
+          title: string;
+          body?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  featured?: {
+    eyebrow?: string | null;
+    heading?: string | null;
+    /**
+     * Leave a blank line between paragraphs.
+     */
+    body?: string | null;
+    /**
+     * To add a link, write [link text](/web-address), e.g. [Model 3011D](/machines/dual-turret-winder-3011d).
+     */
+    note?: string | null;
+    /**
+     * The first photo is the big one.
+     */
+    gallery?:
+      | {
+          image: number | Media;
+          /**
+           * Optional, shown under the photo.
+           */
+          caption?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    sheet?: {
+      file?: (number | null) | Media;
+      title?: string | null;
+    };
+    /**
+     * e.g. Electrical, Mechanical, Safety, Options.
+     */
+    columns?:
+      | {
+          title: string;
+          items?:
+            | {
+                text: string;
+                id?: string | null;
+              }[]
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  cta?: {
+    title?: string | null;
+    body?: string | null;
+    /**
+     * The button opens the quote form, filled in with "A rebuild or upgrade".
+     */
+    button?: string | null;
+  };
+  /**
+   * Optional. What Google and AI assistants show for this page, and the preview when someone shares the link. Leave blank to use the title, summary and first photo.
+   */
+  seo?: {
+    /**
+     * About 50 to 60 characters. The company name is added at the end automatically.
+     */
+    title?: string | null;
+    /**
+     * About 140 to 160 characters: what the page offers and who it's for.
+     */
+    description?: string | null;
+    /**
+     * Shown when the link is shared (email, LinkedIn, texts). Wide photos work best, about 1200 x 630.
+     */
+    image?: (number | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The menu at the top of every page. The top row also shows in the footer. Drag to reorder.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menus".
+ */
+export interface Menu {
+  id: number;
+  tenant?: (number | null) | Tenant;
+  items?:
+    | {
+        label: string;
+        /**
+         * A page on the site, e.g. /rebuilds/winders
+         */
+        href: string;
+        dropdown?:
+          | {
+              label: string;
+              /**
+               * A page on the site, e.g. /rebuilds/winders
+               */
+              href: string;
+              subitems?:
+                | {
+                    label: string;
+                    /**
+                     * A page on the site, e.g. /rebuilds/winders
+                     */
+                    href: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -710,6 +1012,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'banners';
         value: number | Banner;
+      } | null)
+    | ({
+        relationTo: 'home-page';
+        value: number | HomePage;
+      } | null)
+    | ({
+        relationTo: 'rebuilds-page';
+        value: number | RebuildsPage;
+      } | null)
+    | ({
+        relationTo: 'menus';
+        value: number | Menu;
       } | null)
     | ({
         relationTo: 'media';
@@ -1060,13 +1374,259 @@ export interface BannersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  tenant?: T;
+  facts?:
+    | T
+    | {
+        big?: T;
+        small?: T;
+        id?: T;
+      };
+  intro?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        cards?:
+          | T
+          | {
+              title?: T;
+              href?: T;
+              body?: T;
+              linkLabel?: T;
+              image?: T;
+              contain?: T;
+              id?: T;
+            };
+      };
+  rebuild?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        button?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        before?: T;
+        after?: T;
+        caption?: T;
+      };
+  cases?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        emptyText?: T;
+        industriesLabel?: T;
+        industries?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+      };
+  service?:
+    | T
+    | {
+        image?: T;
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        buttons?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
+      };
+  quote?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rebuilds-page_select".
+ */
+export interface RebuildsPageSelect<T extends boolean = true> {
+  tenant?: T;
+  title?: T;
+  summary?: T;
+  steps?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  cardsHeading?: T;
+  subpages?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        href?: T;
+        id?: T;
+      };
+  beforeAfter?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        sets?:
+          | T
+          | {
+              title?: T;
+              views?:
+                | T
+                | {
+                    label?: T;
+                    before?: T;
+                    after?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  services?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              body?: T;
+              note?: T;
+              sheet?:
+                | T
+                | {
+                    file?: T;
+                    title?: T;
+                  };
+              id?: T;
+            };
+      };
+  loaner?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        facts?:
+          | T
+          | {
+              title?: T;
+              body?: T;
+              id?: T;
+            };
+      };
+  featured?:
+    | T
+    | {
+        eyebrow?: T;
+        heading?: T;
+        body?: T;
+        note?: T;
+        gallery?:
+          | T
+          | {
+              image?: T;
+              caption?: T;
+              id?: T;
+            };
+        sheet?:
+          | T
+          | {
+              file?: T;
+              title?: T;
+            };
+        columns?:
+          | T
+          | {
+              title?: T;
+              items?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+      };
+  cta?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        button?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menus_select".
+ */
+export interface MenusSelect<T extends boolean = true> {
+  tenant?: T;
+  items?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        dropdown?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              subitems?:
+                | T
+                | {
+                    label?: T;
+                    href?: T;
+                    id?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
   tenant?: T;
   alt?: T;
-  prefix?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

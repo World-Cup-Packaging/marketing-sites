@@ -11,7 +11,10 @@ import { CaseStudies } from "./collections/CaseStudies";
 import { MachineTypes } from "./collections/MachineTypes";
 import { Machines } from "./collections/Machines";
 import { Media } from "./collections/Media";
+import { HomePage } from "./collections/HomePage";
+import { Menus } from "./collections/Menus";
 import { Pages } from "./collections/Pages";
+import { RebuildsPage } from "./collections/RebuildsPage";
 import { QuoteRequests } from "./collections/QuoteRequests";
 import { Tenants } from "./collections/Tenants";
 import { Users } from "./collections/Users";
@@ -45,7 +48,7 @@ export default buildConfig({
       ],
     },
   },
-  collections: [QuoteRequests, Pages, Machines, MachineTypes, CaseStudies, Banners, Media, Tenants, Users].map(withPreview),
+  collections: [QuoteRequests, Pages, Machines, MachineTypes, CaseStudies, Banners, HomePage, RebuildsPage, Menus, Media, Tenants, Users].map(withPreview),
   db: postgresAdapter({
     pool: { connectionString: env.DATABASE_URI, max: 3 },
     // Kept in its own "payload" schema, away from Supabase's public API.
@@ -110,6 +113,9 @@ export default buildConfig({
         "case-studies": {},
         media: {},
         banners: { isGlobal: true },
+        "home-page": { isGlobal: true },
+        "rebuilds-page": { isGlobal: true },
+        menus: { isGlobal: true },
         "quote-requests": {},
       },
       userHasAccessToAllTenants: (user) => isSuperAdmin(user),

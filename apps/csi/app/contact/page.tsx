@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Footer, Header, PageHero, QuoteSection, readPrefill } from "@sites/ui";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { PageHero, QuoteSection, readPrefill } from "@sites/ui";
 import { site } from "@/site.config";
 import { pageMeta } from "@/lib/seo";
 import { submitQuote } from "../actions";
@@ -14,13 +15,13 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
   const defaults = readPrefill(await searchParams, site.quoteFields);
   return (
     <>
-      <Header site={site} current="/contact" />
+      <SiteHeader current="/contact" />
       <main id="main">
         <PageHero crumb="Get a quote" title="Tell us about your line" />
         <QuoteSection site={site} title={Object.keys(defaults).length ? "We filled in what we could" : "A few quick answers"} action={submitQuote} defaults={defaults}
           body={<>A salesperson will call you to talk it through. Or visit us at {site.address.street}, {site.address.city}, {site.address.region}.</>} />
       </main>
-      <Footer site={site} />
+      <SiteFooter />
     </>
   );
 }

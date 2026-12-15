@@ -2,12 +2,12 @@
 // otherwise from the starting content in ./static.ts.
 import { cache } from "react";
 import { cmsFileUrl, cmsFind, cmsLines, cmsParagraphs } from "@sites/data";
-import type { BannerSlide, GalleryImage } from "@sites/ui";
+import type { BannerSlide, GalleryImage, NavItem } from "@sites/ui";
 import * as fallback from "./static";
-import type { Block, Category, ContentPage, Machine, Seo, Shot } from "./static";
+import type { Block, Category, ContentPage, HomeContent, HomeLink, Machine, RebuildsContent, Seo, Shot } from "./static";
 
-export type { Block, Category, ContentPage, Machine, Seo, Shot, Spec } from "./static";
-export { alsoBuilt } from "./static";
+export type { Block, Category, ContentPage, HomeCard, HomeContent, HomeLink, Machine, RebuildsContent, Seo, Shot, Spec } from "./static";
+export { alsoBuilt, rebuildsDescription } from "./static";
 
 // ---- Shapes of what the editor sends back (only the parts we use) ----
 type Media = { url?: string | null; alt?: string | null; filename?: string | null } | number | string | null | undefined;
@@ -51,6 +51,35 @@ type CmsBanner = {
   }[] | null;
 };
 
+type Text = string | null | undefined;
+type CmsLink = { label?: Text; href?: Text };
+type TitleBody = { title?: Text; body?: Text };
+type CmsHome = {
+  facts?: { big?: Text; small?: Text }[] | null;
+  intro?: { eyebrow?: Text; heading?: Text; body?: Text; cards?: (TitleBody & { href?: Text; linkLabel?: Text; image?: Media; contain?: boolean | null })[] | null } | null;
+  rebuild?: { eyebrow?: Text; heading?: Text; body?: Text; button?: CmsLink | null; before?: Media; after?: Media; caption?: Text } | null;
+  cases?: { eyebrow?: Text; heading?: Text; emptyText?: Text; industriesLabel?: Text; industries?: CmsLink[] | null } | null;
+  service?: { eyebrow?: Text; heading?: Text; body?: Text; image?: Media; buttons?: CmsLink[] | null } | null;
+  quote?: { title?: Text; body?: Text } | null;
+};
+type CmsRebuilds = {
+  title?: Text; summary?: Text;
+  steps?: TitleBody[] | null;
+  cardsHeading?: Text; subpages?: (TitleBody & { href?: Text })[] | null;
+  beforeAfter?: { eyebrow?: Text; heading?: Text; body?: Text; sets?: { title?: Text; views?: { label?: Text; before?: Media; after?: Media }[] | null }[] | null } | null;
+  services?: { eyebrow?: Text; heading?: Text; items?: (TitleBody & { note?: Text; sheet?: Sheet | null })[] | null } | null;
+  loaner?: { eyebrow?: Text; heading?: Text; body?: Text; facts?: TitleBody[] | null } | null;
+  featured?: {
+    eyebrow?: Text; heading?: Text; body?: Text; note?: Text;
+    gallery?: { image?: Media; caption?: Text }[] | null; sheet?: Sheet | null;
+    columns?: { title?: Text; items?: Lines }[] | null;
+  } | null;
+  cta?: { title?: Text; body?: Text; button?: Text } | null;
+  seo?: CmsSeo;
+};
+type CmsMenuItem = { label?: Text; href?: Text; dropdown?: CmsMenuItem[] | null; subitems?: CmsMenuItem[] | null };
+type CmsMenu = { items?: CmsMenuItem[] | null };
+
 // ---- Converters ----
 const src = (m: Media) => (m && typeof m === "object" ? cmsFileUrl(m.url) : "");
 const alt = (m: Media) => (m && typeof m === "object" ? m.alt ?? "" : "");
@@ -60,6 +89,12 @@ const hasFile = (r: { image?: Media }) => Boolean(src(r.image));
 const slugOf = (r: { slug?: string } | number | string) => (typeof r === "object" ? r.slug : undefined);
 const sheet = (s: Sheet | null | undefined) => (s && src(s.file) ? { href: src(s.file), title: s.title || alt(s.file) || "Spec sheet" } : undefined);
 const opt = <T,>(list: T[]) => (list.length ? list : undefined);
+const str = (t: Text) => t ?? "";
+const maybeShot = (m: Media) => (src(m) ? shot(m) : undefined);
+const toLinks = (rows: CmsLink[] | null | undefined): HomeLink[] =>
+  (rows ?? []).filter((l) => l.label && l.href).map((l) => ({ label: l.label!, href: l.href! }));
+const toTitleBodies = (rows: TitleBody[] | null | undefined) =>
+  (rows ?? []).filter((r) => r.title).map((r) => ({ title: r.title!, body: str(r.body) }));
 const toSeo = (s: CmsSeo): Seo | undefined => {
   const out: Seo = { title: s?.title?.trim() || undefined, description: s?.description?.trim() || undefined, image: src(s?.image) || undefined };
   return out.title || out.description || out.image ? out : undefined;
@@ -177,4 +212,81 @@ export const getBannerSlides = cache(async (): Promise<BannerSlide[]> => {
     image: src(s.image) ? { src: src(s.image), alt: alt(s.image), contain: s.imageContain || undefined } : undefined,
     badge: !src(s.image) && s.badgeBig ? { big: s.badgeBig, small: s.badgeSmall ?? "" } : undefined,
   }));
+});
+
+/** The homepage sections under the banner. */
+export const getHome = cache(async (): Promise<HomeContent> => {
+  const doc = (await cmsFind<CmsHome>("home-page", "csi", 1))?.[0];
+  if (!doc) return fallback.home;
+  const { intro, rebuild, cases, service, quote } = doc;
+  return {
+    facts: (doc.facts ?? []).filter((f) => f.big).map((f) => ({ big: f.big!, small: str(f.small) })),
+    intro: {
+      eyebrow: str(intro?.eyebrow), heading: str(intro?.heading), body: str(intro?.body),
+      cards: (intro?.cards ?? []).filter((c) => c.title && c.href).map((c) => ({
+        title: c.title!, body: str(c.body), href: c.href!, linkLabel: c.linkLabel || "Learn more",
+        image: maybeShot(c.image), contain: c.contain || undefined,
+      })),
+    },
+    rebuild: {
+      eyebrow: str(rebuild?.eyebrow), heading: str(rebuild?.heading), body: str(rebuild?.body),
+      button: toLinks(rebuild?.button ? [rebuild.button] : [])[0],
+      before: maybeShot(rebuild?.before), after: maybeShot(rebuild?.after), caption: rebuild?.caption || undefined,
+    },
+    cases: {
+      eyebrow: str(cases?.eyebrow), heading: str(cases?.heading), emptyText: str(cases?.emptyText),
+      industriesLabel: str(cases?.industriesLabel), industries: toLinks(cases?.industries),
+    },
+    service: {
+      eyebrow: str(service?.eyebrow), heading: str(service?.heading), body: str(service?.body),
+      image: maybeShot(service?.image), buttons: toLinks(service?.buttons),
+    },
+    quote: { title: str(quote?.title), body: str(quote?.body) },
+  };
+});
+
+/** The rebuilds overview page (/rebuilds). */
+export const getRebuilds = cache(async (): Promise<RebuildsContent> => {
+  const doc = (await cmsFind<CmsRebuilds>("rebuilds-page", "csi", 1))?.[0];
+  if (!doc) return fallback.rebuilds;
+  const { beforeAfter: ba, services, loaner, featured: f, cta } = doc;
+  return {
+    title: doc.title || fallback.rebuilds.title,
+    summary: str(doc.summary),
+    steps: toTitleBodies(doc.steps),
+    cardsHeading: str(doc.cardsHeading),
+    subpages: (doc.subpages ?? []).filter((x) => x.title && x.href).map((x) => ({ title: x.title!, body: str(x.body), href: x.href! })),
+    beforeAfter: {
+      eyebrow: str(ba?.eyebrow), heading: str(ba?.heading), body: str(ba?.body),
+      sets: (ba?.sets ?? []).map((set) => ({
+        title: str(set.title),
+        views: (set.views ?? []).filter((v) => src(v.before) && src(v.after)).map((v) => ({ label: str(v.label), before: shot(v.before), after: shot(v.after) })),
+      })).filter((set) => set.views.length),
+    },
+    services: {
+      eyebrow: str(services?.eyebrow), heading: str(services?.heading),
+      items: (services?.items ?? []).filter((x) => x.title).map((x) => ({ title: x.title!, body: str(x.body), note: x.note || undefined, sheet: sheet(x.sheet) })),
+    },
+    loaner: { eyebrow: str(loaner?.eyebrow), heading: str(loaner?.heading), body: str(loaner?.body), facts: toTitleBodies(loaner?.facts) },
+    featured: {
+      eyebrow: str(f?.eyebrow), heading: str(f?.heading), body: cmsParagraphs(f?.body), note: str(f?.note),
+      gallery: (f?.gallery ?? []).filter(hasFile).map(photo),
+      sheet: sheet(f?.sheet),
+      columns: (f?.columns ?? []).map((c) => ({ title: str(c.title), items: cmsLines(c.items) })).filter((c) => c.items.length),
+    },
+    cta: { title: str(cta?.title), body: str(cta?.body), button: cta?.button || "Get a quote" },
+    seo: toSeo(doc.seo),
+  };
+});
+
+/** The main menu. Falls back to the menu in code if the editor's menu is empty. */
+export const getMenu = cache(async (): Promise<NavItem[]> => {
+  const items = (await cmsFind<CmsMenu>("menus", "csi", 0))?.[0]?.items ?? [];
+  const toNav = (rows: CmsMenuItem[] | null | undefined): NavItem[] =>
+    (rows ?? []).filter((r) => r.label && r.href).map((r) => {
+      const children = toNav(r.dropdown ?? r.subitems);
+      return { label: r.label!, href: r.href!, ...(children.length ? { children } : {}) };
+    });
+  const nav = toNav(items);
+  return nav.length ? nav : fallback.menu;
 });

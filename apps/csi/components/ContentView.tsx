@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BeforeAfter, Footer, Gallery, Header, JsonLd, PageHero, quoteHref } from "@sites/ui";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { BeforeAfter, Gallery, JsonLd, PageHero, quoteHref } from "@sites/ui";
 import { contentJsonLd } from "@/lib/seo";
 import { site } from "@/site.config";
 import type { ContentPage } from "@sites/content/csi";
@@ -29,7 +30,7 @@ export function ContentView({ page, crumbs }: { page: ContentPage; crumbs: { lab
   const top = "/" + page.path.split("/")[0];
   return (
     <>
-      <Header site={site} current={top} quote={quote} />
+      <SiteHeader current={top} quote={quote} />
       <main id="main">
         {contentJsonLd(page, crumbs.length > 1 ? crumbs[0].label : undefined).map((d, i) => (<JsonLd key={i} data={d} />))}
         <PageHero crumb={crumbs.map((c) => c.label).join(" / ")} title={page.title} body={page.summary} />
@@ -93,7 +94,7 @@ export function ContentView({ page, crumbs }: { page: ContentPage; crumbs: { lab
           </div>
         </section>
       </main>
-      <Footer site={site} />
+      <SiteFooter />
     </>
   );
 }

@@ -31,14 +31,14 @@ export function Welcome() {
         <h2 style={{ marginTop: 0 }}>Website editor</h2>
         <ol style={{ margin: 0, paddingLeft: 20, lineHeight: 1.7 }}>
           <li>Pick the website you want to edit with the <b>Website</b> menu on the left.</li>
-          <li>Open <b>Pages</b>, <b>Machines</b> or <b>Homepage banner</b> and click what you want to change.</li>
+          <li>Open <b>Pages</b>, <b>Machines</b>, <b>Homepage banner</b>, <b>Homepage</b>, <b>Rebuilds overview page</b> or <b>Menu</b> and click what you want to change.</li>
           <li>Press <b>Publish changes</b>. The live website updates within about a minute. <b>Save draft</b> keeps your changes without showing them.</li>
         </ol>
       </div>
       {superAdmin ? (
         <div style={box}>
           <h3 style={{ marginTop: 0 }}>Starting content</h3>
-          <p>Copies what the websites show today (pages, machines, banner, photos and spec sheets) into the editor. It only adds what&apos;s missing, so it&apos;s safe to press again. It takes a minute or two.</p>
+          <p>Copies what the websites show today (pages, machines, banner, homepage, menu, photos and spec sheets) into the editor. It only adds what&apos;s missing, so it&apos;s safe to press again. It takes a minute or two.</p>
           <button type="button" className="btn btn--style-primary btn--size-medium" disabled={state === "busy"} onClick={load}>
             {state === "busy" ? "Loading, please wait…" : "Load starting content"}
           </button>

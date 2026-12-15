@@ -28,6 +28,9 @@ What the editor controls:
 | Machines | CSI's machine pages; World Cup's machine list |
 | Machine types | CSI's type pages (Dual Turret Winders, Bag Machines...) |
 | Homepage banner | CSI's rotating homepage banner |
+| Homepage | CSI's homepage sections under the banner |
+| Rebuilds overview page | CSI's main Rebuilds page (/rebuilds) |
+| Menu | CSI's menu (top of every page, and the footer) |
 | Case studies | Case studies on every site |
 | Photos & files | Photos and spec sheet PDFs (stored in Supabase Storage) |
 
@@ -40,8 +43,8 @@ in code (`packages/content/src/csi/*.ts` for CSI, `packages/data/src/seed.ts` fo
 others), so a site never goes blank. The editor's **Load starting content** button
 copies that same content, photos and PDFs included, into the editor.
 
-Still in code for now: the CSI homepage sections under the banner, the rebuilds
-overview page, the menus, and everything on the World Contract site except case studies.
+Still in code for now: the World Cup and World Contract menus and homepages, and
+everything on the World Contract site except case studies.
 
 Anything in [square brackets] on the sites is a placeholder waiting for real
 photos, video or facts from the owners.
