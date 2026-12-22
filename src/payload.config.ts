@@ -21,6 +21,7 @@ import { Menus } from './globals/Menus'
 import { RebuildsPage } from './globals/RebuildsPage'
 import { SiteSettings } from './globals/SiteSettings'
 import { refreshed, refreshedGlobal } from './hooks/revalidate'
+import { databaseConnection } from './lib/database'
 import { previewed, previewedGlobal, previewUrl } from './lib/preview'
 import { serverUrl, siteName } from './lib/site'
 
@@ -96,7 +97,7 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL || '' },
+    pool: databaseConnection(),
     // The editor's tables live in their own "csi" schema: this Supabase project also holds the older shared editor,
     // in a schema called "payload" (never touch that one from here). Supabase's public Data API serves
     // the "public" schema with the anon key, so the editor's tables (users, forms) must never
