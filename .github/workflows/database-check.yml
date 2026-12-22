@@ -1,0 +1,147 @@
+# The database check for AI work copies (branches ai/...). See scripts/database-check.mjs for what it does.
+# If it adds or fixes files (a snapshot, the editor's type list, a missing database change) it saves them to the
+# work copy as one update. The result is marked on the work copy's latest update as the status "database-check";
+# Transparency Plus Sites publishes a work copy only when that status passed.
+#
+# Safety: a work copy's code (its settings, migrations, scripts) runs ONLY in the "check" job, which can read the
+# repository and nothing else. The "save" job can write, but runs none of the work copy's code: it takes just the
+# files the check made (src/migrations/*, src/payload-types.ts), commits them to the same work copy and marks the
+# result. So no work copy can use the check to change the live code.
+name: Database check
+on:
+  push:
+    branches: ['ai/**']
+  workflow_dispatch:
+concurrency:
+  group: database-check-${{ github.ref }}
+  cancel-in-progress: true
+permissions: {}
+jobs:
+  running:
+    name: Mark the check as running
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - run: >
+          gh api repos/${{ github.repository }}/statuses/${{ github.sha }} -f state=pending -f context=database-check
+          -f description="Checking the database changes" -f target_url=${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  check:
+    name: Database check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      check: ${{ steps.check.outcome }}
+      types: ${{ steps.types.outcome }}
+    env:
+      CHECK_DATABASE_SERVER: postgres://postgres:check@localhost:5432
+      PAYLOAD_SECRET: database-check-only
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+    steps:
+      # the Postgres that comes with GitHub's machine: nothing to download (Docker Hub limits downloads)
+      - name: Start a throwaway database server
+        run: |
+          sudo systemctl start postgresql.service
+          for i in $(seq 1 30); do pg_isready -h localhost -q && break; sleep 1; done
+          sudo -u postgres psql -qc "ALTER USER postgres PASSWORD 'check'"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check the database changes
+        id: check
+        run: node scripts/database-check.mjs
+      - name: Type check
+        id: types
+        run: |
+          set -o pipefail
+          pnpm -s typecheck 2>&1 | tee .type-check-full.txt || { grep -m1 -oE "[^ ]+\.tsx?\([0-9]+,[0-9]+\): error TS[0-9]+: .*" .type-check-full.txt > .type-check.txt; exit 1; }
+      - name: Keep what the check made
+        if: always()
+        run: |
+          mkdir -p .check-out/src
+          cp -r src/migrations .check-out/src/ 2>/dev/null || true
+          cp src/payload-types.ts .check-out/src/ 2>/dev/null || true
+          cp .database-check.txt .type-check.txt .check-out/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: database-check
+          path: .check-out
+          include-hidden-files: true
+          retention-days: 1
+
+  save:
+    name: Save and mark the result
+    needs: [running, check]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: database-check
+          path: ${{ runner.temp }}/check-out
+      - name: Save what the check added
+        id: save
+        if: needs.check.outputs.check == 'success' && needs.check.outputs.types == 'success'
+        env:
+          OUT: ${{ runner.temp }}/check-out
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          # only plain files in these two places are taken; nothing from the work copy runs here
+          [ -d "$OUT/src/migrations" ] && find "$OUT/src/migrations" -maxdepth 1 -type f \( -name '*.ts' -o -name '*.json' \) | while read -r f; do cp "$f" src/migrations/; done
+          [ -f "$OUT/src/payload-types.ts" ] && [ ! -L "$OUT/src/payload-types.ts" ] && cp "$OUT/src/payload-types.ts" src/payload-types.ts
+          git add -A src/migrations src/payload-types.ts
+          if git diff --cached --quiet; then
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          else
+            LINE="$(head -c 200 "$OUT/.database-check.txt" 2>/dev/null || true)"
+            git -c core.hooksPath=/dev/null -c user.name="Transparency Plus Sites" -c user.email="6249965+transparency-plus-sites[bot]@users.noreply.github.com" \
+              commit -q -m "Database check: ${LINE:-additions}"
+            git push -q origin "HEAD:refs/heads/$BRANCH"
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Mark the result
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT: ${{ runner.temp }}/check-out
+          CHECK: ${{ needs.check.outputs.check }}
+          TYPES: ${{ needs.check.outputs.types }}
+          SAVED: ${{ steps.save.outcome }}
+          SAVED_SHA: ${{ steps.save.outputs.sha }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          LINE="$(head -c 120 "$OUT/.database-check.txt" 2>/dev/null || true)"
+          if [ "$SAVED" = success ]; then
+            gh api "repos/$REPO/statuses/$SAVED_SHA" -f state=success -f context=database-check -f description="${LINE:-Passed}" -f target_url="$RUN"
+            [ "$SAVED_SHA" != "$SHA" ] && gh api "repos/$REPO/statuses/$SHA" -f state=success -f context=database-check -f description="Passed; the check saved its additions as the next update" -f target_url="$RUN" || true
+          else
+            if [ "$TYPES" = failure ]; then LINE="The code doesn't pass the type check: $(head -c 90 "$OUT/.type-check.txt" 2>/dev/null)"; fi
+            if [ "$CHECK" != failure ] && [ "$TYPES" != failure ]; then
+              LINE="The check couldn't run (a GitHub hiccup, not this change). Run it again."
+            fi
+            gh api "repos/$REPO/statuses/$SHA" -f state=failure -f context=database-check -f description="${LINE:-The check stopped; see the log}" -f target_url="$RUN"
+          fi

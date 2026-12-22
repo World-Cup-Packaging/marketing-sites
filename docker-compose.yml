@@ -1,0 +1,13 @@
+# Local database for working on a site on your own computer (not used on Vercel).
+#   docker compose up -d      then   pnpm dev
+services:
+  db:
+    image: postgres:17-alpine
+    ports: ['127.0.0.1:5441:5432']
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: csi
+    volumes: [db:/var/lib/postgresql/data]
+volumes:
+  db:
