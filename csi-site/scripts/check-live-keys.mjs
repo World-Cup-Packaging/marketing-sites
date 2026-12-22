@@ -2,11 +2,13 @@
 //   node scripts/check-live-keys.mjs database | storage
 import { createRequire } from 'node:module'
 
+import { databaseConnection } from '../src/lib/database.ts'
+
 const from = (name) => createRequire(import.meta.resolve(name))
 try {
   if (process.argv[2] === 'database') {
     const { Client } = from('@payloadcms/db-postgres')('pg')
-    const client = new Client({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 15000 })
+    const client = new Client({ ...databaseConnection(), connectionTimeoutMillis: 15000 })
     await client.connect()
     await client.query('select 1')
     await client.end()
