@@ -1,0 +1,5 @@
+// the logo that reads on the editor's light or dark look
+html[data-theme='light'] .csi-logo-on-dark,
+html[data-theme='dark'] .csi-logo-on-light {
+  display: none;
+}
