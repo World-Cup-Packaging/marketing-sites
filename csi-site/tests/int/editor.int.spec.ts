@@ -5,21 +5,22 @@ import { saveQuoteRequest } from '@/lib/quotes'
 import config from '@/payload.config'
 
 let payload: Payload
-let quoteEmail: string | null | undefined
+let before: { quoteEmail?: string | null; partsEmail?: string | null }
 const MARK = `test-${Date.now()}`
 const quote = {
-  siteName: 'Converting Systems Inc.', name: MARK, companyName: 'Test Co', contact: 'test@example.com',
+  siteName: 'Converting Systems Inc.', name: MARK, companyName: 'Test Co', phone: '', email: 'test@example.com',
   answers: { 'I need': 'Parts' }, message: 'Hello', page: '/contact', ipHash: MARK, spamReason: '',
 }
 const mine = () => payload.find({ collection: 'quote-requests', where: { name: { equals: MARK } }, sort: 'createdAt', pagination: false })
 
 beforeAll(async () => {
   payload = await getPayload({ config: await config })
-  quoteEmail = (await payload.findGlobal({ slug: 'site-settings' })).quoteEmail
-  await payload.updateGlobal({ slug: 'site-settings', data: { quoteEmail: 'sales@example.com' } })
+  const { quoteEmail, partsEmail } = await payload.findGlobal({ slug: 'site-settings' })
+  before = { quoteEmail, partsEmail }
+  await payload.updateGlobal({ slug: 'site-settings', data: { quoteEmail: 'sales@example.com', partsEmail: 'parts@example.com' } })
 })
 afterAll(async () => {
-  await payload.updateGlobal({ slug: 'site-settings', data: { quoteEmail } })
+  await payload.updateGlobal({ slug: 'site-settings', data: before })
   await payload.delete({ collection: 'quote-requests', where: { name: { equals: MARK } } })
   await payload.delete({ collection: 'pages', where: { slug: { equals: MARK } } })
   await payload.delete({ collection: 'users', where: { email: { contains: MARK } } })
@@ -32,7 +33,7 @@ describe('what a visitor can reach', () => {
     await expect(payload.find({ collection: 'quote-requests', ...visitor })).rejects.toThrow()
     await expect(payload.find({ collection: 'users', ...visitor })).rejects.toThrow()
     await expect(payload.findGlobal({ slug: 'site-settings', ...visitor })).rejects.toThrow()
-    await expect(payload.create({ collection: 'quote-requests', data: { name: MARK, contact: 'x', status: 'new' }, ...visitor })).rejects.toThrow()
+    await expect(payload.create({ collection: 'quote-requests', data: { name: MARK, phone: 'x', status: 'new' }, ...visitor })).rejects.toThrow()
   })
 
   it('no drafts, no changes', async () => {
@@ -68,10 +69,26 @@ describe('quote requests', () => {
     expect(await saveQuoteRequest(quote)).toBe(true)
     const { docs } = await mine()
     expect(docs[0]).toMatchObject({ status: 'new', need: 'Parts', emailProblem: '' })
-    expect(docs[0].emailedTo).toBe('sales@example.com')
+    expect(docs[0].emailedTo).toBe('parts@example.com')
     expect(docs[1]).toMatchObject({ emailedTo: '', emailProblem: 'domain not verified' })
     send.mockRestore()
     vi.unstubAllEnvs()
+  })
+
+  it('parts go to the parts address, the rest to sales; without a parts address sales gets everything', async () => {
+    vi.stubEnv('RESEND_API_KEY', 'test')
+    const send = vi.spyOn(payload, 'sendEmail').mockResolvedValue(undefined)
+    const to = async (need: string) => {
+      await saveQuoteRequest({ ...quote, name: `${MARK}-to`, ipHash: '', answers: { 'I need': need } })
+      return send.mock.calls.at(-1)![0].to
+    }
+    expect(await to('Parts')).toEqual(['parts@example.com'])
+    expect(await to('A new machine')).toEqual(['sales@example.com'])
+    await payload.updateGlobal({ slug: 'site-settings', data: { partsEmail: '' } })
+    expect(await to('Parts')).toEqual(['sales@example.com'])
+    send.mockRestore()
+    vi.unstubAllEnvs()
+    await payload.delete({ collection: 'quote-requests', where: { name: { equals: `${MARK}-to` } } })
   })
 
   it('spam is kept but marked: too many from one sender, or mostly links', async () => {

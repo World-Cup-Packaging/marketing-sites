@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import type { FormField, QuoteState } from "./types";
 
 type Action = (prev: QuoteState, data: FormData) => Promise<QuoteState>;
@@ -19,6 +19,9 @@ export function QuoteForm({ fields, action, submitLabel = "Request a call back",
     } catch {}
     setPage(from ? `${from} → ${window.location.pathname}` : here);
   }, []);
+  // Phone or email: one is enough, so each is only required while the other is empty.
+  const [reach, setReach] = useState({ phone: defaults.phone ?? "", email: defaults.email ?? "" });
+  const required = (f: FormField) => f.required || (f.name === "phone" && !reach.email.trim()) || (f.name === "email" && !reach.phone.trim());
   if (state.status === "sent") {
     return (
       <div className="form-done" role="status">
@@ -28,7 +31,8 @@ export function QuoteForm({ fields, action, submitLabel = "Request a call back",
     );
   }
   return (
-    <form className="form" action={formAction}>
+    // sent by hand in the browser: React empties a form after its action, and a visitor with a typo shouldn't start over
+    <form className="form" action={formAction} onSubmit={(e) => { e.preventDefault(); const data = new FormData(e.currentTarget); startTransition(() => formAction(data)); }}>
       {fields.map((f) => (
         <label key={f.name} className={f.full || f.type === "textarea" ? "full" : undefined}>
           {f.label}
@@ -39,7 +43,8 @@ export function QuoteForm({ fields, action, submitLabel = "Request a call back",
           ) : f.type === "textarea" ? (
             <textarea name={f.name} rows={3} placeholder={f.placeholder} required={f.required} defaultValue={defaults[f.name]} />
           ) : (
-            <input name={f.name} type={f.type} placeholder={f.placeholder} autoComplete={f.autoComplete} required={f.required} defaultValue={defaults[f.name]} />
+            <input name={f.name} type={f.type} placeholder={f.placeholder} autoComplete={f.autoComplete} required={required(f)} defaultValue={defaults[f.name]}
+              onChange={f.name === "phone" || f.name === "email" ? (e) => setReach({ ...reach, [f.name]: e.target.value }) : undefined} />
           )}
         </label>
       ))}

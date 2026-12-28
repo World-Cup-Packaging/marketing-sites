@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { isEmail } from "@/lib/quote-email";
 import { saveQuoteRequest } from "@/lib/quotes";
 import type { FormField, QuoteState } from "./types";
 
@@ -12,14 +13,14 @@ export async function handleQuote(siteName: string, fields: FormField[], data: F
   if (String(data.get("website") ?? "") !== "") return { status: "sent" };
   const get = (k: string) => String(data.get(k) ?? "").trim().slice(0, 2000);
   const name = get("name");
-  const contact = get("contact");
-  if (!name || !contact) return { status: "error", message: "Please add your name and a phone number or email." };
-  if (!/@/.test(contact) && (contact.match(/\d/g) ?? []).length < 7) {
-    return { status: "error", message: "Please add a phone number or email so we can reach you." };
-  }
+  const phone = get("phone");
+  const email = get("email");
+  if (!name || (!phone && !email)) return { status: "error", message: "Please add your name and a phone number or email." };
+  if (email && !isEmail(email)) return { status: "error", message: "That email address doesn't look complete. Please check it." };
+  if (phone && (phone.match(/\d/g) ?? []).length < 7) return { status: "error", message: "That phone number looks too short. Please check it." };
   const answers: Record<string, string> = {};
   for (const f of fields) {
-    if (!["name", "company", "contact", "message"].includes(f.name)) answers[f.label] = get(f.name);
+    if (!["name", "company", "phone", "email", "message"].includes(f.name)) answers[f.label] = get(f.name);
   }
 
   // Spam check 2: how long the form was open. Too fast (or not filled in a browser) = marked spam, still kept.
@@ -32,6 +33,6 @@ export async function handleQuote(siteName: string, fields: FormField[], data: F
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || h.get("x-real-ip") || "";
   const ipHash = ip ? createHash("sha256").update(`${process.env.PAYLOAD_SECRET ?? ""}:${ip}`).digest("hex").slice(0, 32) : "";
 
-  const ok = await saveQuoteRequest({ siteName, name, companyName: get("company"), contact, answers, message: get("message"), page: get("page"), ipHash, spamReason });
+  const ok = await saveQuoteRequest({ siteName, name, companyName: get("company"), phone, email, answers, message: get("message"), page: get("page"), ipHash, spamReason });
   return ok ? { status: "sent" } : { status: "error", message: "Sorry, that did not go through. Please call us instead." };
 }

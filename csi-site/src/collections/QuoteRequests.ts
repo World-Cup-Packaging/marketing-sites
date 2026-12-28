@@ -39,7 +39,10 @@ export const QuoteRequests: CollectionConfig = {
     { name: "notes", label: "Our notes", type: "textarea", admin: { position: "sidebar", description: "Only you see these." } },
     { name: "name", type: "text", required: true, admin: { readOnly: true } },
     { name: "companyName", label: "Company", type: "text", admin: { readOnly: true } },
-    { name: "contact", label: "Phone or email", type: "text", required: true, admin: { readOnly: true } },
+    { name: "phone", type: "text", admin: { readOnly: true } },
+    { name: "email", type: "text", admin: { readOnly: true } },
+    // requests from before December 28, 2026 had one box for both
+    { name: "contact", label: "Phone or email", type: "text", admin: { readOnly: true, condition: (data) => Boolean(data?.contact) } },
     { name: "need", label: "I need", type: "text", admin: { readOnly: true } },
     { name: "answers", label: "Other answers", type: "json", admin: { readOnly: true } },
     { name: "message", type: "textarea", admin: { readOnly: true } },

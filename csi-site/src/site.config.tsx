@@ -42,7 +42,9 @@ export const site: SiteConfig = {
     { name: "current", label: "Current make and model (optional)", type: "text" },
     { name: "name", label: "Name", type: "text", autoComplete: "name", required: true },
     { name: "company", label: "Company", type: "text", autoComplete: "organization" },
-    { name: "contact", label: "Phone or email", type: "text", required: true },
+    // one of these two is enough (checked in ui/QuoteForm.tsx and ui/quote.ts)
+    { name: "phone", label: "Phone", type: "tel", autoComplete: "tel" },
+    { name: "email", label: "Email", type: "email", autoComplete: "email" },
     { name: "message", label: "Anything else? (optional)", type: "textarea" },
   ],
 };
