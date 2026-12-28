@@ -4,7 +4,8 @@ export type QuoteEmailInput = {
   siteName: string;
   name: string;
   companyName: string;
-  contact: string;
+  phone: string;
+  email: string;
   answers: Record<string, string>;
   message: string;
   page: string;
@@ -13,16 +14,18 @@ export type QuoteEmailInput = {
 };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
 export function buildQuoteEmail(q: QuoteEmailInput) {
+  const howToReply = isEmail(q.email) ? "Reply to this email to answer them directly." : "They left a phone number, so give them a call.";
   const need = q.answers["I need"];
   const who = q.companyName ? `${q.name} (${q.companyName})` : q.name;
   const subject = `New quote request: ${who}${need ? `, ${need.toLowerCase()}` : ""}`.slice(0, 180);
   const rows: [string, string][] = [
     ["Name", q.name],
     ["Company", q.companyName],
-    ["Phone or email", q.contact],
+    ["Phone", q.phone],
+    ["Email", q.email],
     ...Object.entries(q.answers),
     ["Message", q.message],
     ["Sent from page", q.page],
@@ -33,7 +36,7 @@ export function buildQuoteEmail(q: QuoteEmailInput) {
     "",
     ...filled.map(([k, v]) => `${k}: ${v}`),
     "",
-    isEmail(q.contact) ? "Reply to this email to answer them directly." : "They left a phone number, so give them a call.",
+    howToReply,
     q.editorLink ? `See it in the website editor: ${q.editorLink}` : "",
   ].join("\n");
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111">
@@ -41,8 +44,8 @@ export function buildQuoteEmail(q: QuoteEmailInput) {
 <table cellpadding="6" style="border-collapse:collapse">${filled
     .map(([k, v]) => `<tr><td style="color:#555;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="white-space:pre-wrap">${esc(v)}</td></tr>`)
     .join("")}</table>
-<p>${isEmail(q.contact) ? "Reply to this email to answer them directly." : "They left a phone number, so give them a call."}</p>
+<p>${howToReply}</p>
 ${q.editorLink ? `<p><a href="${esc(q.editorLink)}">See it in the website editor</a></p>` : ""}
 </div>`;
-  return { subject, text, html, replyTo: isEmail(q.contact) ? q.contact : undefined };
+  return { subject, text, html, replyTo: isEmail(q.email) ? q.email : undefined };
 }

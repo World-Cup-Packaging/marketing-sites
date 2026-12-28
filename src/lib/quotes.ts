@@ -1,4 +1,5 @@
-// Keeps every "Get a quote" form in the editor (Quote requests) and emails it to the sales address.
+// Keeps every "Get a quote" form in the editor (Quote requests) and emails it: parts requests to the parts address,
+// everything else to sales.
 import config from "@payload-config";
 import { getPayload } from "payload";
 import { buildQuoteEmail } from "./quote-email";
@@ -8,7 +9,7 @@ const LIMIT_PER_HOUR = 5;
 const clip = (v: unknown, n: number) => String(v ?? "").trim().slice(0, n);
 
 export type QuoteRequest = {
-  siteName: string; name: string; companyName: string; contact: string; answers: Record<string, string>;
+  siteName: string; name: string; companyName: string; phone: string; email: string; answers: Record<string, string>;
   message: string; page: string;
   /** A scrambled code for the sender's connection, never the address itself. */
   ipHash: string;
@@ -22,7 +23,7 @@ export async function saveQuoteRequest(q: QuoteRequest): Promise<boolean> {
     const answers: Record<string, string> = {};
     for (const [k, v] of Object.entries(q.answers).slice(0, 20)) answers[clip(k, 100)] = clip(v, 500);
     const row = {
-      name: clip(q.name, 200), companyName: clip(q.companyName, 200), contact: clip(q.contact, 200),
+      name: clip(q.name, 200), companyName: clip(q.companyName, 200), phone: clip(q.phone, 200), email: clip(q.email, 200),
       message: clip(q.message, 2000), page: clip(q.page, 500),
     };
 
@@ -47,7 +48,9 @@ export async function saveQuoteRequest(q: QuoteRequest): Promise<boolean> {
     let emailProblem = "";
     try {
       const settings = await payload.findGlobal({ slug: "site-settings" });
-      const to = (settings.quoteEmail ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+      const list = (s?: string | null) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      const parts = answers["I need"] === "Parts" ? list(settings.partsEmail) : [];
+      const to = parts.length ? parts : list(settings.quoteEmail); // no parts address set: sales gets it
       if (!to.length) emailProblem = "No email address set (Settings > Quote request emails).";
       else if (!process.env.RESEND_API_KEY) emailProblem = "Email sending isn't set up yet.";
       else {

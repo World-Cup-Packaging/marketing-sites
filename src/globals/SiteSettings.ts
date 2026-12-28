@@ -14,5 +14,11 @@ export const SiteSettings: GlobalConfig = {
       type: "text",
       admin: { description: "Where each \"Get a quote\" request is emailed. Separate several addresses with commas. Leave empty to only keep them under Quote requests." },
     },
+    {
+      name: "partsEmail",
+      label: "Email parts requests to",
+      type: "text",
+      admin: { description: "Where requests with \"I need: Parts\" go instead. Separate several addresses with commas. Leave empty to send them to the address above." },
+    },
   ],
 };

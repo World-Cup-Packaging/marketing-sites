@@ -154,7 +154,9 @@ export interface QuoteRequest {
   notes?: string | null;
   name: string;
   companyName?: string | null;
-  contact: string;
+  phone?: string | null;
+  email?: string | null;
+  contact?: string | null;
   need?: string | null;
   answers?:
     | {
@@ -700,6 +702,8 @@ export interface QuoteRequestsSelect<T extends boolean = true> {
   notes?: T;
   name?: T;
   companyName?: T;
+  phone?: T;
+  email?: T;
   contact?: T;
   need?: T;
   answers?: T;
@@ -1383,6 +1387,10 @@ export interface SiteSetting {
    * Where each "Get a quote" request is emailed. Separate several addresses with commas. Leave empty to only keep them under Quote requests.
    */
   quoteEmail?: string | null;
+  /**
+   * Where requests with "I need: Parts" go instead. Separate several addresses with commas. Leave empty to send them to the address above.
+   */
+  partsEmail?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1675,6 +1683,7 @@ export interface MenusSelect<T extends boolean = true> {
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
   quoteEmail?: T;
+  partsEmail?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
